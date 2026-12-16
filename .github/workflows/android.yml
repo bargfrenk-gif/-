@@ -4,27 +4,35 @@ name: Build Tuhovichi APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'Tuhovichi_Android_Project.zip'
-      - '.github/workflows/android.yml'
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
       - name: Extract project
-        run: unzip -q Tuhovichi_Android_Project.zip -d source
+        run: |
+          unzip -o Tuhovichi_Android_Project.zip -d source
+
       - name: Build APK
-        run: gradle -p source/Tuhovichi_Android assembleDebug
-      - uses: actions/upload-artifact@v4
+        run: |
+          gradle -p source/Tuhovichi_Android assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
         with:
           name: Tuhovichi-APK
           path: source/Tuhovichi_Android/app/build/outputs/apk/debug/app-debug.apk
