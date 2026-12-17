@@ -1,10 +1,14 @@
 package by.tuhovichi.app
 
 import android.app.Activity
+import android.app.Dialog
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.BitmapFactory
 import java.net.URL
+import java.io.File
+import java.io.FileOutputStream
+import java.net.URLConnection
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.content.Intent
@@ -75,6 +79,16 @@ class MainActivity : Activity() {
         val bottom = LinearLayout(this).apply { setPadding(dp(14), dp(10), dp(14), dp(10)); gravity = Gravity.CENTER_VERTICAL; background = shape(panel, 0) }
         bottom.addView(txt("★ Избранное (${favorites.size})", 13f, gold).apply { setOnClickListener { render("Избранное") } })
         bottom.addView(txt("     О проекте", 13f, cream).apply { setOnClickListener { render("Источники") } })
+        bottom.addView(txt("     Поделиться", 13f, cream).apply {
+            setOnClickListener {
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "Туховичи — история и память")
+                    putExtra(Intent.EXTRA_TEXT, "Посмотри краеведческое приложение о деревне Туховичи: история, фотографии, памятные места и жизнь деревни.")
+                }
+                startActivity(Intent.createChooser(share, "Поделиться приложением"))
+            }
+        })
         root.addView(bottom); setContentView(root)
     }
     private fun title(t: String, sub: String = "") { body.addView(txt(t, 25f, gold, true)); if (sub.isNotBlank()) body.addView(txt(sub, 14f, 0xFFB7C2B8.toInt())); space(12) }
@@ -147,11 +161,34 @@ class MainActivity : Activity() {
         val source = txt("Источник: «Ляховичи православные», фотоотчёт о Масленице в Туховичах, 07.03.2016", 11f, 0xFFB7C2B8.toInt())
         val sp = LinearLayout.LayoutParams(-1, -2); sp.topMargin = dp(4); box.addView(source, sp)
         box.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://hramik.cerkov.ru/2016-03-15/maslenica-v-derevne-tuxovichi/"))) }
+        image.setOnClickListener {
+            val dialog = Dialog(this)
+            val full = ImageView(this).apply {
+                setImageDrawable(image.drawable)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setBackgroundColor(Color.BLACK)
+                setOnClickListener { dialog.dismiss() }
+            }
+            dialog.setContentView(full)
+            dialog.show()
+            dialog.window?.setBackgroundDrawableResource(android.R.color.black)
+            dialog.window?.setLayout(-1, -1)
+        }
         val item = LinearLayout.LayoutParams(-1, -2); item.bottomMargin = dp(12); body.addView(box, item)
         Thread {
             try {
-                val bitmap = URL(url).openStream().use { BitmapFactory.decodeStream(it) }
+                val cacheFile = File(cacheDir, "tuhovichi_" + url.substringAfterLast("/"))
+                if (!cacheFile.exists() || cacheFile.length() == 0L) {
+                    val connection: URLConnection = URL(url).openConnection()
+                    connection.connectTimeout = 10000
+                    connection.readTimeout = 15000
+                    connection.getInputStream().use { input ->
+                        FileOutputStream(cacheFile).use { output -> input.copyTo(output) }
+                    }
+                }
+                val bitmap = BitmapFactory.decodeFile(cacheFile.absolutePath)
                 if (bitmap != null) runOnUiThread { image.setImageBitmap(bitmap) }
+                else throw IllegalStateException("Invalid image")
             } catch (_: Exception) {
                 runOnUiThread { label.text = "$caption\\n(фото не загрузилось — откройте источник)" }
             }
