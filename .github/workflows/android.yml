@@ -82,3 +82,5 @@ jobs:
         with:
           name: Tuhovichi-APK
           path: source/Tuhovichi_Android/app/build/outputs/apk/debug/app-debug.apk
+
+# Rebuild requested on 2026-12-17
