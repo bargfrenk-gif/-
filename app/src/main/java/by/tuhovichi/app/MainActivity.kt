@@ -55,7 +55,7 @@ class MainActivity : Activity() {
         }
         navScroll.addView(nav); root.addView(navScroll)
         search = EditText(this).apply {
-            hint = "Поиск по разделам"; setHintTextColor(0xFF9EAAA1.toInt()); setTextColor(cream); textSize = 14f; singleLine = true
+            hint = "Поиск по разделам"; setHintTextColor(0xFF9EAAA1.toInt()); setTextColor(cream); textSize = 14f; setSingleLine(true)
             setPadding(dp(15), dp(9), dp(15), dp(9)); background = shape(panel)
             setOnEditorActionListener { _, _, _ -> render(page, text.toString()); true }
         }
