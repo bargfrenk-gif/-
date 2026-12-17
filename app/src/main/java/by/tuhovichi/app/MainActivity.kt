@@ -3,6 +3,8 @@ package by.tuhovichi.app
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
+import android.graphics.BitmapFactory
+import java.net.URL
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.content.Intent
@@ -119,12 +121,51 @@ class MainActivity : Activity() {
         card("Архивный след", "В архивных описаниях упоминаются документы Туховичского сельсовета за 1945–1981 годы и материалы колхоза «Ленинский путь» за 1950–1979 годы.", "▤")
         card("Помогите дополнить историю", "Нужны подтверждённые даты, старые названия, сведения о школе, хозяйстве и известных жителях. Важно указывать источник.")
     }
+    private fun photoCard(caption: String, url: String) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = shape(panel)
+        }
+        val image = ImageView(this).apply {
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            minimumHeight = dp(170)
+            setBackgroundColor(0xFF1A3026.toInt())
+        }
+        box.addView(image, LinearLayout.LayoutParams(-1, dp(205)))
+        val label = txt(caption, 14f, cream, true)
+        val lp = LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(8)
+        box.addView(label, lp)
+        val source = txt("Источник: «Ляховичи православные», фотоотчёт о Масленице в Туховичах, 07.03.2016", 11f, 0xFFB7C2B8.toInt())
+        val sp = LinearLayout.LayoutParams(-1, -2); sp.topMargin = dp(4); box.addView(source, sp)
+        box.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://hramik.cerkov.ru/2016-03-15/maslenica-v-derevne-tuxovichi/"))) }
+        val item = LinearLayout.LayoutParams(-1, -2); item.bottomMargin = dp(12); body.addView(box, item)
+        Thread {
+            try {
+                val bitmap = URL(url).openStream().use { BitmapFactory.decodeStream(it) }
+                if (bitmap != null) runOnUiThread { image.setImageBitmap(bitmap) }
+            } catch (_: Exception) {
+                runOnUiThread { label.text = "$caption\\n(фото не загрузилось — откройте источник)" }
+            }
+        }.start()
+    }
     private fun gallery() {
-        title("Фотогалерея", "Место для подлинных фотографий Туховичей")
-        card("Старые фотографии", "Исторические снимки улиц, домов, школы, сельской жизни и семейных событий. Подлинные фотографии пока не загружены.", "▧")
-        card("Деревня сегодня", "Современные виды улиц, природы и окрестностей. Добавляйте снимки с указанием года и места съёмки.", "▧")
-        card("Семейный архив", "Портреты, документы, письма и фотографии жителей. Перед публикацией нужно согласие владельцев снимков и изображённых людей.", "▧")
-        card("Как подписывать снимок", "Укажите примерный год, место, кто изображён (если известно) и откуда получена фотография.")
+        title("Фотогалерея", "Настоящие фотографии из жизни Туховичей")
+        body.addView(txt("Подборка с праздника Масленицы 7 марта 2016 года в Туховичах. На снимках — придорожный крест, местный дом культуры, выступления и жители деревни.", 14f))
+        space(10)
+        photoCard("Молебен у придорожного креста в Туховичах", "https://hramik.cerkov.ru/files/2016/05/P3070053.jpg")
+        photoCard("Праздничная встреча возле дома культуры", "https://hramik.cerkov.ru/files/2016/05/P3070116.jpg")
+        photoCard("Игры и гуляния на улице", "https://hramik.cerkov.ru/files/2016/05/P3070111.jpg")
+        photoCard("Праздничная программа в доме культуры", "https://hramik.cerkov.ru/files/2016/05/P3070103.jpg")
+        photoCard("Выступление детского ансамбля", "https://hramik.cerkov.ru/files/2016/05/P3070100.jpg")
+        photoCard("Детские выступления на сцене", "https://hramik.cerkov.ru/files/2016/05/P3070083.jpg")
+        photoCard("Народное песнопение", "https://hramik.cerkov.ru/files/2016/05/P3070078.jpg")
+        photoCard("Выступление гостей праздника", "https://hramik.cerkov.ru/files/2016/05/P3070073.jpg")
+        card("Открыть оригинальный фотоотчёт", "Все фотографии и описание события опубликованы на сайте «Ляховичи православные». Нажмите, чтобы перейти к первоисточнику.", "↗") {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://hramik.cerkov.ru/2016-03-15/maslenica-v-derevne-tuxovichi/")))
+        }
+        card("Семейный архив", "Для старых семейных снимков нужны подписи и разрешение владельцев фотографий.", "▧")
     }
     private fun memory() {
         title("Память о войне", "Сохранение памяти о событиях и людях")
