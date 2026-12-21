@@ -6,7 +6,7 @@ scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,2.0));
 const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;sun.shadow.bias=-.0002;scene.add(sun);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const grass=mat(0x667d4c),road=mat(0x454a47),roadEdge=mat(0xaaa99a),wood=mat(0x74533a),white=mat(0xe4ddc9),roofMats=[mat(0x713d31),mat(0x4b5150),mat(0x6e5140),mat(0x873f32)],windowMat=new THREE.MeshStandardMaterial({color:0x9dc6ca,roughness:.22,metalness:.15}),dark=mat(0x302a25);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function roadStrip(x,z,w,d){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),road);o.rotation.x=-Math.PI/2;o.position.set(x,.005,z);o.receiveShadow=true;scene.add(o)}
 // Village lanes and grassy verges
@@ -42,7 +42,7 @@ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.positio
 const haircap=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI*.48),hair);haircap.position.y=2.43;player.add(haircap);
 const legs=[];for(let x of [-.22,.22]){const l=new THREE.Group();l.position.set(x,1.05,0);player.add(l);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.65,4,8),pants);leg.position.y=-.25;leg.castShadow=true;l.add(leg);const foot=box(l,0,-.66,.1,.32,.18,.52,shoe);legs.push(l)}
 const arms=[];for(let x of [-.58,.58]){const a=new THREE.Group();a.position.set(x,1.85,0);player.add(a);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.62,4,8),shirt);arm.rotation.z=x<0?-.12:.12;arm.position.y=-.34;arm.castShadow=true;a.add(arm);arms.push(a)}
-player.position.set(0,0,0);try{const saved=JSON.parse(localStorage.getItem('tukhovichi3d-save')||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)){player.position.set(THREE.MathUtils.clamp(saved.x,-95,95),0,THREE.MathUtils.clamp(saved.z,-215,215))}}catch(e){}
+player.position.set(0,0,0);try{const saved=JSON.parse(localStorage.getItem('tukhovichi3d-save')||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)){player.position.set(THREE.MathUtils.clamp(saved.x,-360,360),0,THREE.MathUtils.clamp(saved.z,-360,360))}}catch(e){}
 let yaw=0,pitch=.22,third=true,running=false,vy=0,onGround=true;try{const saved=JSON.parse(localStorage.getItem('tukhovichi3d-save')||'null');if(saved&&Number.isFinite(saved.yaw))yaw=saved.yaw}catch(e){}const velocity=new THREE.Vector3();let joy={x:0,y:0};
 const toast=document.querySelector('#toast');let toastTimer;function say(t){toast.textContent=t;toast.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.opacity=0,1700)}
 const joyEl=document.querySelector('#joystick'),stick=document.querySelector('#stick');let joyPointer=null;
@@ -69,7 +69,7 @@ function drawMiniMap(){const c=mapCtx;c.clearRect(0,0,232,232);c.fillStyle='#526
 let mapTick=0;
 
 const clock=new THREE.Clock();const camTarget=new THREE.Vector3();let saveTimer=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);const forward=-(joy.y||0)+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),strafe=(joy.x||0)+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const move=new THREE.Vector3(strafe,0,forward);if(move.length()>1)move.normalize();const speed=(running||keys.shift?8.2:4.3);const direction=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(direction.z,0,-direction.x);velocity.set(0,0,0).addScaledVector(direction,move.z*speed).addScaledVector(right,move.x*speed);const previousPosition=player.position.clone();player.position.addScaledVector(velocity,dt);for(const obstacle of worldColliders){if(Math.abs(player.position.x-obstacle.x)<obstacle.rx&&Math.abs(player.position.z-obstacle.z)<obstacle.rz){player.position.x=previousPosition.x;player.position.z=previousPosition.z;break}}player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-215,215);if(move.lengthSq()>.02){player.rotation.y=Math.atan2(velocity.x,velocity.z);const swing=Math.sin(performance.now()*.012*(running?1.5:1))*Math.min(1,move.length());legs[0].rotation.x=swing*.65;legs[1].rotation.x=-swing*.65;arms[0].rotation.x=-swing*.5;arms[1].rotation.x=swing*.5}else{legs.forEach(l=>l.rotation.x*=.8);arms.forEach(a=>a.rotation.x*=.8)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);const forward=-(joy.y||0)+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),strafe=(joy.x||0)+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const move=new THREE.Vector3(strafe,0,forward);if(move.length()>1)move.normalize();const speed=(running||keys.shift?8.2:4.3);const direction=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(direction.z,0,-direction.x);velocity.set(0,0,0).addScaledVector(direction,move.z*speed).addScaledVector(right,move.x*speed);const previousPosition=player.position.clone();player.position.addScaledVector(velocity,dt);for(const obstacle of worldColliders){if(Math.abs(player.position.x-obstacle.x)<obstacle.rx&&Math.abs(player.position.z-obstacle.z)<obstacle.rz){player.position.x=previousPosition.x;player.position.z=previousPosition.z;break}}player.position.x=THREE.MathUtils.clamp(player.position.x,-360,360);player.position.z=THREE.MathUtils.clamp(player.position.z,-360,360);if(move.lengthSq()>.02){player.rotation.y=Math.atan2(velocity.x,velocity.z);const swing=Math.sin(performance.now()*.012*(running?1.5:1))*Math.min(1,move.length());legs[0].rotation.x=swing*.65;legs[1].rotation.x=-swing*.65;arms[0].rotation.x=-swing*.5;arms[1].rotation.x=swing*.5}else{legs.forEach(l=>l.rotation.x*=.8);arms.forEach(a=>a.rotation.x*=.8)}
 vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
 const offset=third?new THREE.Vector3(Math.sin(yaw)*-7,3.3+pitch*2,Math.cos(yaw)*-7):new THREE.Vector3(0,2.15,0);camera.position.lerp(camTarget.copy(player.position).add(offset),1-Math.exp(-7*dt));const look=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*4,1.8+pitch*3,Math.cos(yaw)*4));camera.lookAt(look);renderer.render(scene,camera);if((mapTick+=dt)>.12){drawMiniMap();mapTick=0}if((saveTimer+=dt)>2){try{localStorage.setItem('tukhovichi3d-save',JSON.stringify({x:player.position.x,z:player.position.z,yaw}))}catch(e){}saveTimer=0}}
 
@@ -104,3 +104,80 @@ let evening=false;dayButton.onclick=()=>{evening=!evening;const target=evening?0
 
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 setTimeout(()=>{const l=document.querySelector('#loading');l.style.opacity=0;setTimeout(()=>l.remove(),650);say('Добро пожаловать в Туховичи!')},900);
+
+
+// === Ляховичский торфобрикетный завод: реконструкция промышленной зоны ===
+// Factory address is Zavodskaya 1. Its placement is approximate, based on the
+// mapped village coordinates; exact building footprints remain subject to OSM/aerial verification.
+const factory = new THREE.Group();
+factory.position.set(-205,0,154);
+scene.add(factory);
+const factoryWall=mat(0x9b9b91), factoryRoof=mat(0x59646a), rust=mat(0x8c4f36), concrete=mat(0x777a73), peat=mat(0x493b2e), conveyorMat=mat(0x343b3b);
+function fbox(x,y,z,w,h,d,m){return box(factory,x,y,z,w,h,d,m)}
+// broad industrial yard and service apron
+const factoryGround=new THREE.Mesh(new THREE.PlaneGeometry(145,118),concrete);
+factoryGround.rotation.x=-Math.PI/2;factoryGround.position.set(0,.018,0);factoryGround.receiveShadow=true;factory.add(factoryGround);
+// perimeter fence and gates
+const fence=mat(0x68716c);
+for(let x=-70;x<=70;x+=5){fbox(x,1,-57,.12,2,.12,fence);fbox(x,1,57,.12,2,.12,fence)}
+for(let z=-57;z<=57;z+=5){fbox(-70,1,z,.12,2,.12,fence);fbox(70,1,z,.12,2,.12,fence)}
+fbox(0,1,-57,12,2,.2,mat(0x858b80));
+// main production hall, long low industrial building with sawtooth-like roof rhythm
+fbox(-18,6,-13,62,12,28,factoryWall);
+for(let x=-46;x<=10;x+=8){
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(7.4,4.2,4),factoryRoof);
+ roof.rotation.y=Math.PI/4;roof.scale.set(1.35,.55,2.1);roof.position.set(x,13.2,-13);roof.castShadow=true;factory.add(roof);
+}
+for(let x=-43;x<=7;x+=10){fbox(x,6,1,.18,7,.2,mat(0x404a4b));fbox(x,6,-27,.18,7,.2,mat(0x404a4b))}
+for(let x=-42;x<=5;x+=9){fbox(x,8.5,1.3,4,2.4,.16,windowMat)}
+// receiving / unloading hall and twin peat hoppers
+fbox(31,5,-25,27,10,22,mat(0xaaa99d));
+for(let x of [23,39]){
+ const hopper=new THREE.Mesh(new THREE.CylinderGeometry(3.2,1.25,8,8),factoryRoof);
+ hopper.position.set(x,6,-9);hopper.castShadow=true;factory.add(hopper);
+ fbox(x,1.2,-9,2.6,2.4,2.6,rust);
+}
+// tall dryer stack and ventilation pipes
+const stack=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.7,23,12),factoryWall);
+stack.position.set(-45,11.5,-35);stack.castShadow=true;factory.add(stack);
+fbox(-45,23.5,-35,3.8,1.2,3.8,rust);
+for(let x of [-35,-29,-23]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,15,10),metal);pipe.position.set(x,7.5,-35);factory.add(pipe);fbox(x,15,-35,.95,.25,.95,rust)}
+// conveyors elevated on steel trestles
+function conveyor(a,b,width=2.2){
+ const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start),mid=start.clone().add(end).multiplyScalar(.5);
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(width, .5, delta.length()),conveyorMat);
+ beam.position.copy(mid);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),delta.clone().normalize());beam.castShadow=true;factory.add(beam);
+ for(let t=.12;t<.9;t+=.22){const p=start.clone().addScaledVector(delta,t);const leg=fbox(p.x, p.y/2,p.z,.35,p.y,.35,metal);leg.position.y=p.y/2}
+}
+conveyor([8,10,-15],[29,7,-4],2.4);
+conveyor([-10,8,-2],[18,8,25],2.2);
+// covered loading bay and stacks of pressed peat briquettes
+fbox(26,3,28,30,6,17,mat(0x8c8b7d));
+const canopy=fbox(26,6.4,28,33,.6,20,factoryRoof);
+for(let x=14;x<=38;x+=8)fbox(x,3.2,19,.35,6,.35,metal);
+for(let row=0;row<4;row++)for(let col=0;col<5;col++){
+ const pallet=fbox(12+col*5,.7+row*.65,43+(row%2)*2,4.2,1.05,3.2,peat);
+ pallet.rotation.y=(row%2)*.05;
+}
+// rail siding with two rails, sleepers and peat wagons (industrial narrow-gauge yard)
+const railGroup=new THREE.Group();railGroup.position.set(-5,.04,47);factory.add(railGroup);
+const railMetal=mat(0x454b50,.42),sleeper=mat(0x514638);
+for(let x=-53;x<=53;x+=2.2){const sl=new THREE.Mesh(new THREE.BoxGeometry(1.15,.18,5.2),sleeper);sl.position.set(x,.12,0);sl.castShadow=true;railGroup.add(sl)}
+for(let z of [-1.65,1.65]){const r=new THREE.Mesh(new THREE.BoxGeometry(110,.22,.18),railMetal);r.position.set(0,.29,z);r.castShadow=true;railGroup.add(r)}
+function peatWagon(x){
+ const w=new THREE.Group();w.position.set(x,.4,0);railGroup.add(w);
+ const chassis=new THREE.Mesh(new THREE.BoxGeometry(8,.55,3.6),dark);chassis.position.y=.55;w.add(chassis);
+ const load=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.5,3.2),peat);load.position.y=1.55;load.castShadow=true;w.add(load);
+ for(let xx of [-2.7,2.7])for(let zz of [-1.45,1.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.3,12),railMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.35,zz);w.add(wheel)}
+}
+peatWagon(-33);peatWagon(-11);peatWagon(11);peatWagon(33);
+// overhead pipes, tanks and service buildings
+for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,9,16),mat(0x9ba6a2,.45));tank.position.set(x,4.5,-37);tank.castShadow=true;factory.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.35,16),factoryRoof);cap.position.set(x,9.1,-37);factory.add(cap)}
+fbox(-48,3,23,18,6,14,mat(0xc3bca9));
+for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
+// Factory collision zone and a quick travel control for mobile exploration
+worldColliders.push({x:-205,z:154,rx:75,rz:62});
+const factoryBtn=document.createElement('button');
+factoryBtn.className='pill';factoryBtn.textContent='К ЗАВОДУ';factoryBtn.style.cssText='position:absolute;right:15px;top:118px;pointer-events:auto';
+document.querySelector('#hud').appendChild(factoryBtn);
+factoryBtn.onclick=()=>{player.position.set(-205,0,90);yaw=0;pitch=.25;say('Торфобрикетный завод «Ляховичский»')};
