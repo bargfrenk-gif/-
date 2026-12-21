@@ -64,6 +64,11 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
 const offset=third?new THREE.Vector3(Math.sin(yaw)*-7,3.3+pitch*2,Math.cos(yaw)*-7):new THREE.Vector3(0,2.15,0);camera.position.lerp(camTarget.copy(player.position).add(offset),1-Math.exp(-7*dt));const look=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*4,1.8+pitch*3,Math.cos(yaw)*4));camera.lookAt(look);renderer.render(scene,camera);if((mapTick+=dt)>.12){drawMiniMap();mapTick=0}}
 
+
+// Real aerial imagery layer centered on Tukhovichi (Esri World Imagery).
+// Tile mosaic is loaded over the procedural terrain; attribution is shown in the HUD.
+(function loadAerialBase(){const z=17,cx=74989,cy=42812,size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size*3;const ctx=canvas.getContext('2d');ctx.fillStyle='#667d4c';ctx.fillRect(0,0,canvas.width,canvas.height);let loaded=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{ctx.drawImage(im,(dx+1)*size,(dy+1)*size,size,size);if(++loaded===9){const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();const aerial=new THREE.Mesh(new THREE.PlaneGeometry(546,546),new THREE.MeshBasicMaterial({map:tex}));aerial.rotation.x=-Math.PI/2;aerial.position.set(-77,-.105,58);aerial.renderOrder=0;scene.add(aerial)}};im.onerror=()=>{if(++loaded===9)say('Спутниковая подложка недоступна — работает 3D-карта')};im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+(cy+dy)+'/'+(cx+dx)}})();
+
 // --- Village life: roadside lamps, yards, gardens, parked cars and soft clouds ---
 const metal=mat(0x454b49), lampGlow=new THREE.MeshBasicMaterial({color:0xffe2a1}), flowerColors=[0xe9a4a0,0xf0d58b,0xb6a4dc,0xf1eee0].map(c=>mat(c));
 function shrub(x,z,s=1){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.65*s,1),leafMats[(Math.random()*leafMats.length)|0]);m.position.set(x,.48*s,z);m.scale.set(1,.8,1.15);m.castShadow=true;scene.add(m)}
