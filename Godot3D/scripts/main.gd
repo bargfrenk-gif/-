@@ -100,27 +100,59 @@ func _make_house(pos: Vector3, scale_factor := 1.0, wall_color := Color(0.76, 0.
 	house.position = pos
 	add_child(house)
 	var walls := _mat(wall_color)
-	var roof_mat := _mat(Color(0.25, 0.16, 0.13))
+	var roof_mat := _mat(Color(0.25, 0.13, 0.10))
 	var trim := _mat(Color(0.91, 0.84, 0.65))
-	var window_mat := _mat(Color(0.12, 0.24, 0.30), 0.35)
+	var window_mat := _mat(Color(0.10, 0.22, 0.29), 0.28)
+	var wood := _mat(Color(0.30, 0.18, 0.11))
 	var s := scale_factor
+
+	var solid := StaticBody3D.new()
+	solid.name = "HouseAndFenceCollision"
+	house.add_child(solid)
+	_add_box_collision(solid, Vector3(8, 4.2, 7) * s, Vector3(0, 2.1, 0) * s)
+
 	_box(house, Vector3(8, 4.2, 7) * s, Vector3(0, 2.1, 0) * s, walls, "HouseBody")
-	_box(house, Vector3(8.8, 0.35, 7.8) * s, Vector3(0, 4.15, 0) * s, trim, "Eaves")
-	var roof := _box(house, Vector3(9.4, 0.45, 8.5) * s, Vector3(0, 5.25, 0) * s, roof_mat, "Roof")
-	roof.rotation_degrees.z = -4
-	_box(house, Vector3(1.25, 2.3, 0.18) * s, Vector3(0, 1.15, 3.58) * s, _mat(Color(0.30, 0.18, 0.11)), "Door")
+	_box(house, Vector3(8.8, 0.28, 7.8) * s, Vector3(0, 4.12, 0) * s, trim, "Eaves")
+
+	# Two sloped roof planes form a recognizable village gable.
+	var roof_left := _box(house, Vector3(5.15, 0.28, 8.5) * s, Vector3(-2.0, 5.18, 0) * s, roof_mat, "RoofLeft")
+	roof_left.rotation_degrees.z = 27
+	var roof_right := _box(house, Vector3(5.15, 0.28, 8.5) * s, Vector3(2.0, 5.18, 0) * s, roof_mat, "RoofRight")
+	roof_right.rotation_degrees.z = -27
+	_box(house, Vector3(0.22, 0.22, 8.7) * s, Vector3(0, 6.35, 0) * s, roof_mat, "RoofRidge")
+
+	_box(house, Vector3(1.25, 2.3, 0.18) * s, Vector3(0, 1.15, 3.58) * s, wood, "Door")
 	for x in [-2.4, 2.4]:
 		_box(house, Vector3(1.25, 1.15, 0.16) * s, Vector3(x, 2.45, 3.59) * s, window_mat, "Window")
 		_box(house, Vector3(1.38, 0.12, 0.2) * s, Vector3(x, 2.45, 3.7) * s, trim, "WindowSill")
+		_box(house, Vector3(0.10, 1.22, 0.22) * s, Vector3(x, 2.45, 3.72) * s, trim, "WindowMullion")
 	_box(house, Vector3(0.65, 1.8, 0.65) * s, Vector3(2.8, 5.9, -1.7) * s, _mat(Color(0.42, 0.35, 0.29)), "Chimney")
+
 	for z in [-6.0, 6.0]:
 		for x in range(-6, 7):
 			if z > 0 and x >= -1 and x <= 1:
 				continue
-			_box(house, Vector3(0.13, 1.0, 0.13) * s, Vector3(float(x), 0.5, z) * s, trim, "FencePost")
-		_box(house, Vector3(12, 0.12, 0.12) * s, Vector3(0, 0.72, z) * s, trim, "FenceRail")
+			var post_pos := Vector3(float(x), 0.5, z) * s
+			var post_size := Vector3(0.13, 1.0, 0.13) * s
+			_box(house, post_size, post_pos, trim, "FencePost")
+			_add_box_collision(solid, post_size, post_pos)
+		var rail_pos := Vector3(0, 0.72, z) * s
+		var rail_size := Vector3(12, 0.12, 0.12) * s
+		_box(house, rail_size, rail_pos, trim, "FenceRail")
+		_add_box_collision(solid, rail_size, rail_pos)
 	for x in [-6.0, 6.0]:
-		_box(house, Vector3(0.12, 1.0, 12) * s, Vector3(x, 0.5, 0) * s, trim, "SideFence")
+		var side_pos := Vector3(x, 0.5, 0) * s
+		var side_size := Vector3(0.12, 1.0, 12) * s
+		_box(house, side_size, side_pos, trim, "SideFence")
+		_add_box_collision(solid, side_size, side_pos)
+
+func _add_box_collision(parent: StaticBody3D, size: Vector3, pos: Vector3) -> void:
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	collision.position = pos
+	parent.add_child(collision)
 
 func _make_tree(pos: Vector3, size := 1.0) -> void:
 	var tree := Node3D.new()
