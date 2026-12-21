@@ -19,7 +19,7 @@ for(let i=0;i<180;i++){const a=Math.random()*Math.PI*2,r=105+Math.random()*115;t
 // Far woodland belt: instanced meshes keep the expanded village performant on phones.
 {
  const count=1450, trunkGeo=new THREE.CylinderGeometry(.11,.17,2.4,5), crownGeo=new THREE.IcosahedronGeometry(1,0);
- const trunks=new THREE.InstancedMesh(trunkGeo,trunkM,count), crowns=leafMats.map(m=>new THREE.InstancedMesh(crownGeo,m,count));
+ const trunks=new THREE.InstancedMesh(trunkGeo,trunkM,count), crowns=new THREE.InstancedMesh(crownGeo,leafMats[1],count);
  const dummy=new THREE.Object3D();
  for(let i=0;i<count;i++){
   const a=Math.random()*Math.PI*2, radius=720+Math.random()*1320, x=Math.cos(a)*radius, z=Math.sin(a)*radius, scale=.65+Math.random()*.95;
