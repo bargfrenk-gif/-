@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b20"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101b20"><meta name="game-build" content="66"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Туховичи — 3D прогулка</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b20;font-family:Inter,system-ui,Arial;color:#fff;touch-action:none}canvas{display:block}#game-canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:auto}
@@ -33,5 +33,5 @@
 <script>
 window.addEventListener('error',e=>{console.error('Game startup error:',e.message);let p=document.getElementById('boot-error');if(!p){p=document.createElement('div');p.id='boot-error';p.style.cssText='position:fixed;z-index:20;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:16px;border-radius:14px;background:#311d1ddd;color:#fff;text-align:center;font:14px system-ui';document.body.appendChild(p)}p.textContent='Не удалось запустить 3D-сцену. Обнови страницу; если ошибка повторится, сообщи мне.'});
 window.addEventListener('unhandledrejection',e=>{console.error('Game startup rejection:',e.reason)});
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script><script type="module" src="./game.js"></script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.addEventListener("controllerchange",()=>{const k="tukhovichi-sw-refresh-v66";if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}});navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{})}catch(e){}})}</script><script type="module" src="./game.js"></script>
 </body></html>
