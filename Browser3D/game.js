@@ -51,7 +51,7 @@ joyEl.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joyEl.setPointer
 let lookPointer=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<160&&e.clientY>innerHeight-190)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.85)});renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
 document.querySelector('#view').onclick=()=>{third=!third;document.querySelector('#view').textContent=third?'Вид: сзади':'Вид: от первого лица';say(third?'Камера за персонажем':'Вид от первого лица')};
 document.querySelector('#run').onpointerdown=()=>running=true;document.querySelector('#run').onpointerup=()=>running=false;document.querySelector('#run').onpointercancel=()=>running=false;
-document.querySelector('#jump').onclick=()=>{if(onGround){vy=7.2;onGround=false}};
+document.querySelector('#jump').onclick=()=>{if(onGround){vy=7.2;onGround=false}};document.querySelector('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else say('В браузере открой меню и выбери «На весь экран»')}catch(e){say('Полный экран недоступен в этом браузере')}};
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')document.querySelector('#jump').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
 
