@@ -237,6 +237,25 @@ function peatWagon(x){
  for(let xx of [-2.7,2.7])for(let zz of [-1.45,1.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.3,12),railMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.35,zz);w.add(wheel)}
 }
 peatWagon(-33);peatWagon(-11);peatWagon(11);peatWagon(33);
+// A compact TU6-family peat-rail locomotive, inspired by documented Lyakhovich plant photographs.
+{
+ const loco=new THREE.Group();loco.position.set(-49,.38,0);railGroup.add(loco);
+ const locoRed=mat(0x9b3028),locoCream=mat(0xd8c6a0),locoYellow=mat(0xe0b94d),locoGlass=mat(0x91b6bd,.22),locoMetal=mat(0x343b3e,.5);
+ box(loco,0,.62,0,9,.62,4.1,locoMetal);
+ box(loco,-1.65,1.55,0,5.1,1.45,3.8,locoRed);
+ box(loco,2.25,2.05,0,3.7,3.2,4.05,locoRed);
+ box(loco,2.25,3.72,0,3.95,.28,4.25,locoYellow);
+ for(const side of [-1,1]){
+  box(loco,2.25,2.35,side*2.045,2.35,1.55,.09,locoCream);
+  box(loco,2.25,2.38,side*2.105,1.95,1.18,.06,locoGlass);
+  box(loco,-1.6,1.62,side*1.94,.12,.95,.08,locoMetal);
+  for(let n=0;n<7;n++)box(loco,-3.45+n*.48,1.55,side*1.97,.1,.78,.08,locoMetal);
+ }
+ for(const x of [-3.1,2.9])for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.63,.63,.36,14),locoMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,side*1.8);loco.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.39,12),locoYellow);hub.rotation.z=Math.PI/2;hub.position.set(x,.35,side*1.8);loco.add(hub)}
+ box(loco,-4.75,.78,0,.45,.45,4.3,locoMetal);
+ for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.18,12),mat(0xf4d58c));lamp.rotation.x=Math.PI/2;lamp.position.set(-4.72,1.35,side*1.05);loco.add(lamp)}
+ const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.85,10),locoMetal);exhaust.position.set(-1.9,2.55,-.65);loco.add(exhaust);
+}
 // overhead pipes, tanks and service buildings
 for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,9,16),mat(0x9ba6a2,.45));tank.position.set(x,4.5,-37);tank.castShadow=true;factory.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.35,16),factoryRoof);cap.position.set(x,9.1,-37);factory.add(cap)}
 fbox(-48,3,23,18,6,14,mat(0xc3bca9));
