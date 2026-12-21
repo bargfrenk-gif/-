@@ -257,6 +257,49 @@ peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
  box(loco,4.12,2.4,0,.09,1.42,2.02,locoGlass);
  const numberCanvas=document.createElement('canvas');numberCanvas.width=256;numberCanvas.height=96;const numberCtx=numberCanvas.getContext('2d');numberCtx.fillStyle='#252a2b';numberCtx.fillRect(0,0,256,96);numberCtx.fillStyle='#f0e5c7';numberCtx.font='bold 68px Arial';numberCtx.textAlign='center';numberCtx.textBaseline='middle';numberCtx.fillText('547',128,50);const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;
  for(const side of [-1,1]){const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.48),new THREE.MeshBasicMaterial({map:numberTexture}));plate.position.set(2.2,1.85,side*1.34);if(side<0)plate.rotation.y=Math.PI;loco.add(plate)}
+ // Fine exterior details based on documented TU6/TU7 locomotives at the Lyakhovichi peat railway.
+ function locoRod(a,b,r=.045,material=locoMetal){
+  const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=vb.clone().sub(va);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),7),material);
+  rod.position.copy(va.add(vb).multiplyScalar(.5));
+  rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  loco.add(rod);return rod;
+ }
+ // Engine bonnet side ventilation panels and their dark slats.
+ for(const side of [-1,1]){
+  box(loco,-1.7,1.72,side*1.205,2.55,.62,.055,locoCream);
+  for(let n=0;n<7;n++)box(loco,-2.72+n*.34,1.72,side*1.245,.055,.47,.035,locoMetal);
+  // Running board, access steps and grab rails.
+  box(loco,-1.15,.91,side*1.38,4.7,.16,.34,locoMetal);
+  for(const x of [-3.35,-2.95,2.75,3.35]){
+   box(loco,x,.55,side*1.38,.42,.13,.34,locoMetal);
+   locoRod([x-.14,.62,side*1.5],[x-.14,1.28,side*1.5],.035,locoYellow);
+   locoRod([x-.14,1.28,side*1.5],[x+.14,1.28,side*1.5],.035,locoYellow);
+  }
+  // Cab door outline, latch and two vertical handrails.
+  box(loco,2.8,1.85,side*1.305,.82,1.35,.035,locoRed);
+  box(loco,3.05,1.85,side*1.33,.035,1.05,.025,locoCream);
+  box(loco,3.22,1.82,side*1.36,.1,.07,.045,locoYellow);
+  locoRod([3.55,1.05,side*1.4],[3.55,2.9,side*1.4],.035,locoYellow);
+ }
+ // Front engine grille, bumper and twin lamps.
+ box(loco,-4.18,1.55,0,.12,.82,1.45,locoMetal);
+ for(let n=0;n<8;n++)box(loco,-4.255,1.55,-.58+n*.165,.035,.68,.045,locoCream);
+ box(loco,-4.78,.78,0,.42,.24,2.25,locoYellow);
+ for(const z of [-.78,.78]){
+  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.16,14),mat(0xf4d58c));
+  lamp.rotation.z=Math.PI/2;lamp.position.set(-4.82,1.43,z);loco.add(lamp);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.08,14),locoMetal);
+  rim.rotation.z=Math.PI/2;rim.position.set(-4.73,1.43,z);loco.add(rim);
+ }
+ // Roof exhausts, horn and a compact roof access hatch.
+ for(const x of [-1.95,-.95]){
+  const stack=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.48,10),locoMetal);
+  stack.position.set(x,2.65,-.55);loco.add(stack);
+ }
+ box(loco,2.05,3.91,-.62,.9,.13,.75,locoMetal);
+ const horn=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,.38,8),locoYellow);
+ horn.rotation.z=Math.PI/2;horn.position.set(1.05,3.98,.65);loco.add(horn);
  for(const side of [-1,1]){
   box(loco,2.25,2.35,side*1.27,2.35,1.55,.09,locoCream);
   box(loco,2.25,2.38,side*1.33,1.95,1.18,.06,locoGlass);
