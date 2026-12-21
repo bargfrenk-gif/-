@@ -107,7 +107,7 @@ if(forestPolygons.length){
   const minX=Math.min(...poly.map(p=>p.x)),maxX=Math.max(...poly.map(p=>p.x)),minZ=Math.min(...poly.map(p=>p.z)),maxZ=Math.max(...poly.map(p=>p.z));
   const target=Math.min(900,Math.max(12,Math.round((maxX-minX)*(maxZ-minZ)/150)));
   let made=0,tries=0;
-  while(made<target&&tries<target*14&&treeCount<maxTrees){tries++;const x=minX+Math.random()*(maxX-minX),z=minZ+Math.random()*(maxZ-minZ);if(!inside(x,z,poly))continue;
+  while(made<target&&tries<target*14&&treeCount<maxTrees){tries++;const x=minX+Math.random()*(maxX-minX),z=minZ+Math.random()*(maxZ-minZ);if(!inside(x,z,poly)||Math.hypot(x,z)>2000)continue;
    const scale=.72+Math.random()*.95;treeDummy.position.set(x,1.15*scale,z);treeDummy.scale.setScalar(scale);treeDummy.rotation.set(0,Math.random()*Math.PI,0);treeDummy.updateMatrix();trunks.setMatrixAt(treeCount,treeDummy.matrix);
    treeDummy.position.set(x,2.55*scale,z);treeDummy.scale.setScalar(1.05*scale);treeDummy.rotation.set(Math.random()*.18,Math.random()*Math.PI,Math.random()*.18);treeDummy.updateMatrix();crowns.setMatrixAt(treeCount,treeDummy.matrix);
    if(crowns.setColorAt){const shade=.72+Math.random()*.5;crowns.setColorAt(treeCount,new THREE.Color(shade,shade*(.96+Math.random()*.08),shade*.88))}
