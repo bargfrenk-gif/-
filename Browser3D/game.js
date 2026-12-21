@@ -147,6 +147,16 @@ const offset=third?new THREE.Vector3(Math.sin(yaw)*-cameraDistance,3.0+cameraDis
  setTimeout(()=>{if(loaded<total)say('Спутниковые снимки догружаются в фоне…')},5000);
 })();
 
+// Higher-resolution central aerial layer: z17 covers the inhabited core and factory approach.
+(function loadAerialDetail(){
+ const z=17,lat=52.8091,lon=25.96598,n=2**z,latRad=lat*Math.PI/180,tileX=(lon+180)/360*n,tileY=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n,centerX=Math.floor(tileX),centerY=Math.floor(tileY),fracX=tileX-centerX,fracY=tileY-centerY,tiles=9,size=256,half=(tiles-1)/2;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=tiles*size;const ctx=canvas.getContext('2d');ctx.fillStyle='#667d4c';ctx.fillRect(0,0,canvas.width,canvas.height);
+ let loaded=0;const total=tiles*tiles;const tileMeters=40075016.686*Math.cos(latRad)/n;
+ window.__aerialDetailDebug={total,loaded:0,failed:0,drawn:0,complete:false,canvasWidth:canvas.width};
+ function finish(){if(loaded!==total)return;const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;const detailPlane=new THREE.Mesh(new THREE.PlaneGeometry(tiles*tileMeters,tiles*tileMeters),new THREE.MeshBasicMaterial({map:tex}));detailPlane.rotation.x=-Math.PI/2;detailPlane.position.set(0,-.045,0);detailPlane.renderOrder=2;scene.add(detailPlane);window.__aerialDetailDebug.complete=true;console.log('Tukhovichi detail imagery',window.__aerialDetailDebug)}
+ for(let dy=-half;dy<=half;dy++)for(let dx=-half;dx<=half;dx++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{ctx.drawImage(im,(dx+half-fracX+.5)*size,(dy+half-fracY+.5)*size,size,size);loaded++;window.__aerialDetailDebug.loaded=loaded;window.__aerialDetailDebug.drawn++;finish()};im.onerror=()=>{loaded++;window.__aerialDetailDebug.loaded=loaded;window.__aerialDetailDebug.failed++;finish()};im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+(centerY+dy)+'/'+(centerX+dx)}
+})();
+
 // --- Village life: roadside lamps, yards, gardens, parked cars and soft clouds ---
 const metal=mat(0x454b49), lampGlow=new THREE.MeshBasicMaterial({color:0xffe2a1}), flowerColors=[0xe9a4a0,0xf0d58b,0xb6a4dc,0xf1eee0].map(c=>mat(c));
 function shrub(x,z,s=1){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.65*s,1),leafMats[(Math.random()*leafMats.length)|0]);m.position.set(x,.48*s,z);m.scale.set(1,.8,1.15);m.castShadow=true;scene.add(m);fallbackDecor.push(m)}
