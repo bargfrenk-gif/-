@@ -510,4 +510,4 @@ factoryBtn.onclick=()=>{player.position.set(-945,0,438);yaw=0;pitch=.25;say('Ð¢Ð
 
 
 // Start the render loop only after the whole village and industrial area have been assembled.
-
+animate();
