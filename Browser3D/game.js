@@ -57,5 +57,30 @@ const clock=new THREE.Clock();const camTarget=new THREE.Vector3();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);const forward=-(joy.y||0)+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),strafe=(joy.x||0)+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const move=new THREE.Vector3(strafe,0,forward);if(move.length()>1)move.normalize();const speed=(running||keys.shift?8.2:4.3);const direction=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(direction.z,0,-direction.x);velocity.set(0,0,0).addScaledVector(direction,move.z*speed).addScaledVector(right,move.x*speed);player.position.addScaledVector(velocity,dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-215,215);if(move.lengthSq()>.02){player.rotation.y=Math.atan2(velocity.x,velocity.z);const swing=Math.sin(performance.now()*.012*(running?1.5:1))*Math.min(1,move.length());legs[0].rotation.x=swing*.65;legs[1].rotation.x=-swing*.65;arms[0].rotation.x=-swing*.5;arms[1].rotation.x=swing*.5}else{legs.forEach(l=>l.rotation.x*=.8);arms.forEach(a=>a.rotation.x*=.8)}
 vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
 const offset=third?new THREE.Vector3(Math.sin(yaw)*-7,3.3+pitch*2,Math.cos(yaw)*-7):new THREE.Vector3(0,2.15,0);camera.position.lerp(camTarget.copy(player.position).add(offset),1-Math.exp(-7*dt));const look=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*4,1.8+pitch*3,Math.cos(yaw)*4));camera.lookAt(look);renderer.render(scene,camera)}
+
+// --- Village life: roadside lamps, yards, gardens, parked cars and soft clouds ---
+const metal=mat(0x454b49), lampGlow=new THREE.MeshBasicMaterial({color:0xffe2a1}), flowerColors=[0xe9a4a0,0xf0d58b,0xb6a4dc,0xf1eee0].map(c=>mat(c));
+function shrub(x,z,s=1){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.65*s,1),leafMats[(Math.random()*leafMats.length)|0]);m.position.set(x,.48*s,z);m.scale.set(1,.8,1.15);m.castShadow=true;scene.add(m)}
+function lamp(x,z){const pole=box(scene,x,3.2,z,.12,6.4,.12,metal);box(scene,x+.48,6.2,z,.95,.1,.12,metal);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),lampGlow);bulb.position.set(x+.88,6.05,z);scene.add(bulb)}
+for(let z=-190;z<=190;z+=48){lamp(-6.3,z);lamp(6.3,z)}
+// Side lanes, sandy footpaths and drainage strips
+const pathMat=mat(0x9b8c70), ditchMat=mat(0x526d61);
+for(const side of [-1,1]){const verge=new THREE.Mesh(new THREE.PlaneGeometry(1.2,420),ditchMat);verge.rotation.x=-Math.PI/2;verge.position.set(side*5.25,.012,0);scene.add(verge);const path=new THREE.Mesh(new THREE.PlaneGeometry(1.65,420),pathMat);path.rotation.x=-Math.PI/2;path.position.set(side*8.2,.018,0);scene.add(path)}
+// More lived-in yards: wood stacks, vegetable beds, bushes and flowers
+for(let n=0;n<houseSpots.length;n++){const [hx,hz]=houseSpots[n],side=Math.sign(hx),yardX=hx+side*7.5,yardZ=hz+4;
+ for(let b=0;b<3;b++){const bed=box(scene,yardX+side*(b-1)*1.25,.12,yardZ+5, .82,.18,3.2,mat(0x493b2c));for(let row=0;row<5;row++)for(let q=0;q<3;q++){const crop= new THREE.Mesh(new THREE.SphereGeometry(.19,7,6),leafMats[(row+q)%leafMats.length]);crop.position.set(yardX+side*(b-1)*1.25+(Math.random()-.5)*.25,.38,yardZ+3.9+q*.75);crop.scale.y=1.4;scene.add(crop)}}
+ for(let k=0;k<5;k++)shrub(yardX+side*(Math.random()*4-2),yardZ-5+Math.random()*10,.45+Math.random()*.35);
+ const stackX=hx-side*5;for(let q=0;q<5;q++)box(scene,stackX,.28+q%2*.16,hz-5+q*.38,1.6,.38,.32,wood);
+ for(let q=0;q<9;q++){const f=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),flowerColors[q%4]);f.position.set(yardX+side*(Math.random()*3-1.5),.38,yardZ-3+Math.random()*2);scene.add(f)}
+}
+// A few parked village cars with wheels, glass and headlights
+function car(x,z,color){const body=mat(color,.55),glass=mat(0x273b42,.25),wheel=mat(0x171a1b);const c=new THREE.Group();c.position.set(x,0,z);scene.add(c);box(c,0,.68,0,2.1,.72,4.1,body);box(c,0,1.25,-.1,1.72,.72,2.15,glass);for(const xx of [-1,1])for(const zz of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.2,12),wheel);w.rotation.z=Math.PI/2;w.position.set(xx*1.02,.38,zz);c.add(w)}for(const xx of [-.65,.65]){box(c,xx,.72,2.08,.32,.2,.08,lampGlow);box(c,xx,.72,-2.08,.32,.2,.08,mat(0x8e3830))}}
+car(-11,-68,0x526d78);car(12,104,0x8a6c4d);car(-12,166,0x6d7770);
+// Gentle cloud puffs drifting high above the village
+const clouds=[];const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f4ef,roughness:1,transparent:true,opacity:.72});
+for(let n=0;n<12;n++){const c=new THREE.Group();c.position.set((Math.random()-.5)*280,48+Math.random()*18,(Math.random()-.5)*300);for(let q=0;q<5;q++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2,10,8),cloudMat);puff.position.set((q-2)*3,Math.random()*2,Math.random()*2);c.add(puff)}scene.add(c);clouds.push(c)}
+const dayButton=document.createElement('button');dayButton.className='pill';dayButton.textContent='Время: день';dayButton.style.cssText='position:absolute;right:15px;top:76px;pointer-events:auto';document.querySelector('#hud').appendChild(dayButton);
+let evening=false;dayButton.onclick=()=>{evening=!evening;const target=evening?0x25364b:0x9db9b6;scene.background.setHex(target);scene.fog.color.setHex(target);sun.color.setHex(evening?0xffa66d:0xffe4bd);sun.intensity=evening?1.15:3;scene.children.forEach(o=>{if(o.material===lampGlow)o.material.color.setHex(evening?0xffc66e:0xffe2a1)});dayButton.textContent=evening?'Время: вечер':'Время: день';say(evening?'Вечер в Туховичах':'Дневной свет')};
+
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 setTimeout(()=>{const l=document.querySelector('#loading');l.style.opacity=0;setTimeout(()=>l.remove(),650);say('Добро пожаловать в Туховичи!')},900);
