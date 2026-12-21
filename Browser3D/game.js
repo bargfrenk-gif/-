@@ -196,7 +196,7 @@ fbox(-8,1,-100,.22,2,.22,fence);fbox(8,1,-100,.22,2,.22,fence);fbox(0,2.05,-100,
  ctx.fillStyle='#eee2cf';ctx.fillRect(0,0,768,160);ctx.fillStyle='#6e3029';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('БРИКЕТНЫЙ ЦЕХ',384,82);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const plaque=new THREE.Mesh(new THREE.PlaneGeometry(14,2.4),new THREE.MeshBasicMaterial({map:texture}));
- plaque.position.set(-48,5,30.18);factory.add(plaque);
+ plaque.position.set(-18,9.5,52.25);factory.add(plaque);
 }
 // receiving / unloading hall and twin peat hoppers
 fbox(31,5,-25,27,10,22,mat(0xaaa99d));
