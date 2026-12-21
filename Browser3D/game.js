@@ -252,7 +252,7 @@ peatWagon(-33);peatWagon(-11);peatWagon(11);peatWagon(33);
   box(loco,-1.6,1.62,side*.76,.12,.95,.08,locoMetal);
   for(let n=0;n<7;n++)box(loco,-3.45+n*.48,1.55,side*.77,.1,.78,.08,locoMetal);
  }
- for(const x of [-3.1,2.9])for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.36,14),locoMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,side*.45);loco.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.39,12),locoYellow);hub.rotation.z=Math.PI/2;hub.position.set(x,.35,side*1.8);loco.add(hub)}
+ for(const x of [-3.1,2.9])for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.36,14),locoMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,side*.45);loco.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.39,12),locoYellow);hub.rotation.z=Math.PI/2;hub.position.set(x,.35,side*.45);loco.add(hub)}
  box(loco,-4.75,.78,0,.45,.45,1.8,locoMetal);
  for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.18,12),mat(0xf4d58c));lamp.rotation.x=Math.PI/2;lamp.position.set(-4.72,1.35,side*.48);loco.add(lamp)}
  const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.85,10),locoMetal);exhaust.position.set(-1.9,2.55,-.65);loco.add(exhaust);
