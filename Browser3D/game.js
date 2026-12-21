@@ -249,19 +249,22 @@ peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
 {
  const loco=new THREE.Group();loco.position.set(-72,.38,0);railGroup.add(loco);
  const locoRed=mat(0x9b3028),locoCream=mat(0xd8c6a0),locoYellow=mat(0xe0b94d),locoGlass=mat(0x91b6bd,.22),locoMetal=mat(0x343b3e,.5);
- box(loco,0,.62,0,9,.62,1.6,locoMetal);
- box(loco,-1.65,1.55,0,5.1,1.45,1.45,locoRed);
- box(loco,2.25,2.05,0,3.7,3.2,1.55,locoRed);
- box(loco,2.25,3.72,0,3.95,.28,1.75,locoYellow);
+ box(loco,0,.62,0,9,.62,2.5,locoMetal);
+ box(loco,-1.65,1.55,0,5.1,1.45,2.3,locoRed);
+ box(loco,2.25,2.05,0,3.7,3.2,2.5,locoRed);
+ box(loco,2.25,3.72,0,3.95,.28,2.7,locoYellow);
+ box(loco,4.12,2.4,0,.09,1.42,2.02,locoGlass);
+ const numberCanvas=document.createElement('canvas');numberCanvas.width=256;numberCanvas.height=96;const numberCtx=numberCanvas.getContext('2d');numberCtx.fillStyle='#252a2b';numberCtx.fillRect(0,0,256,96);numberCtx.fillStyle='#f0e5c7';numberCtx.font='bold 68px Arial';numberCtx.textAlign='center';numberCtx.textBaseline='middle';numberCtx.fillText('547',128,50);const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;
+ for(const side of [-1,1]){const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.48),new THREE.MeshBasicMaterial({map:numberTexture}));plate.position.set(2.2,1.85,side*1.34);if(side<0)plate.rotation.y=Math.PI;loco.add(plate)}
  for(const side of [-1,1]){
-  box(loco,2.25,2.35,side*.79,2.35,1.55,.09,locoCream);
-  box(loco,2.25,2.38,side*.84,1.95,1.18,.06,locoGlass);
-  box(loco,-1.6,1.62,side*.76,.12,.95,.08,locoMetal);
-  for(let n=0;n<7;n++)box(loco,-3.45+n*.48,1.55,side*.77,.1,.78,.08,locoMetal);
+  box(loco,2.25,2.35,side*1.27,2.35,1.55,.09,locoCream);
+  box(loco,2.25,2.38,side*1.33,1.95,1.18,.06,locoGlass);
+  box(loco,-1.6,1.62,side*1.16,.12,.95,.08,locoMetal);
+  for(let n=0;n<7;n++)box(loco,-3.45+n*.48,1.55,side*1.17,.1,.78,.08,locoMetal);
  }
  for(const x of [-3.1,2.9])for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.36,14),locoMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,side*.45);loco.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.39,12),locoYellow);hub.rotation.z=Math.PI/2;hub.position.set(x,.35,side*.45);loco.add(hub)}
- box(loco,-4.75,.78,0,.45,.45,1.8,locoMetal);
- for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.18,12),mat(0xf4d58c));lamp.rotation.x=Math.PI/2;lamp.position.set(-4.72,1.35,side*.48);loco.add(lamp)}
+ box(loco,-4.75,.78,0,.45,.45,2.6,locoMetal);
+ for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.18,12),mat(0xf4d58c));lamp.rotation.x=Math.PI/2;lamp.position.set(-4.72,1.35,side*.85);loco.add(lamp)}
  const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.85,10),locoMetal);exhaust.position.set(-1.9,2.55,-.65);loco.add(exhaust);
 }
 // overhead pipes, tanks and service buildings
