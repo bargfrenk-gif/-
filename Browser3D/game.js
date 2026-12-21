@@ -229,32 +229,32 @@ for(let row=0;row<4;row++)for(let col=0;col<5;col++){
 // rail siding with two rails, sleepers and peat wagons (industrial narrow-gauge yard)
 const railGroup=new THREE.Group();railGroup.position.set(-5,.04,47);factory.add(railGroup);
 const railMetal=mat(0x454b50,.42),sleeper=mat(0x514638);
-for(let x=-53;x<=53;x+=2.2){const sl=new THREE.Mesh(new THREE.BoxGeometry(1.15,.18,5.2),sleeper);sl.position.set(x,.12,0);sl.castShadow=true;railGroup.add(sl)}
-for(let z of [-1.65,1.65]){const r=new THREE.Mesh(new THREE.BoxGeometry(110,.22,.18),railMetal);r.position.set(0,.29,z);r.castShadow=true;railGroup.add(r)}
+for(let x=-53;x<=53;x+=2.2){const sl=new THREE.Mesh(new THREE.BoxGeometry(1.15,.18,1.3),sleeper);sl.position.set(x,.12,0);sl.castShadow=true;railGroup.add(sl)}
+for(let z of [-.375,.375]){const r=new THREE.Mesh(new THREE.BoxGeometry(110,.22,.12),railMetal);r.position.set(0,.29,z);r.castShadow=true;railGroup.add(r)}
 function peatWagon(x){
  const w=new THREE.Group();w.position.set(x,.4,0);railGroup.add(w);
- const chassis=new THREE.Mesh(new THREE.BoxGeometry(8,.55,3.6),dark);chassis.position.y=.55;w.add(chassis);
- const load=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.5,3.2),peat);load.position.y=1.55;load.castShadow=true;w.add(load);
- for(let xx of [-2.7,2.7])for(let zz of [-1.45,1.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.3,12),railMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.35,zz);w.add(wheel)}
+ const chassis=new THREE.Mesh(new THREE.BoxGeometry(8,.55,1.5),dark);chassis.position.y=.55;w.add(chassis);
+ const load=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.5,1.3),peat);load.position.y=1.55;load.castShadow=true;w.add(load);
+ for(let xx of [-2.7,2.7])for(let zz of [-.45,.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.3,12),railMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.35,zz);w.add(wheel)}
 }
 peatWagon(-33);peatWagon(-11);peatWagon(11);peatWagon(33);
 // A compact TU6-family peat-rail locomotive, inspired by documented Lyakhovich plant photographs.
 {
  const loco=new THREE.Group();loco.position.set(-49,.38,0);railGroup.add(loco);
  const locoRed=mat(0x9b3028),locoCream=mat(0xd8c6a0),locoYellow=mat(0xe0b94d),locoGlass=mat(0x91b6bd,.22),locoMetal=mat(0x343b3e,.5);
- box(loco,0,.62,0,9,.62,4.1,locoMetal);
- box(loco,-1.65,1.55,0,5.1,1.45,3.8,locoRed);
- box(loco,2.25,2.05,0,3.7,3.2,4.05,locoRed);
- box(loco,2.25,3.72,0,3.95,.28,4.25,locoYellow);
+ box(loco,0,.62,0,9,.62,1.6,locoMetal);
+ box(loco,-1.65,1.55,0,5.1,1.45,1.45,locoRed);
+ box(loco,2.25,2.05,0,3.7,3.2,1.55,locoRed);
+ box(loco,2.25,3.72,0,3.95,.28,1.75,locoYellow);
  for(const side of [-1,1]){
-  box(loco,2.25,2.35,side*2.045,2.35,1.55,.09,locoCream);
-  box(loco,2.25,2.38,side*2.105,1.95,1.18,.06,locoGlass);
-  box(loco,-1.6,1.62,side*1.94,.12,.95,.08,locoMetal);
-  for(let n=0;n<7;n++)box(loco,-3.45+n*.48,1.55,side*1.97,.1,.78,.08,locoMetal);
+  box(loco,2.25,2.35,side*.79,2.35,1.55,.09,locoCream);
+  box(loco,2.25,2.38,side*.84,1.95,1.18,.06,locoGlass);
+  box(loco,-1.6,1.62,side*.76,.12,.95,.08,locoMetal);
+  for(let n=0;n<7;n++)box(loco,-3.45+n*.48,1.55,side*.77,.1,.78,.08,locoMetal);
  }
- for(const x of [-3.1,2.9])for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.63,.63,.36,14),locoMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,side*1.8);loco.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.39,12),locoYellow);hub.rotation.z=Math.PI/2;hub.position.set(x,.35,side*1.8);loco.add(hub)}
- box(loco,-4.75,.78,0,.45,.45,4.3,locoMetal);
- for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.18,12),mat(0xf4d58c));lamp.rotation.x=Math.PI/2;lamp.position.set(-4.72,1.35,side*1.05);loco.add(lamp)}
+ for(const x of [-3.1,2.9])for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.36,14),locoMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,side*.45);loco.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.39,12),locoYellow);hub.rotation.z=Math.PI/2;hub.position.set(x,.35,side*1.8);loco.add(hub)}
+ box(loco,-4.75,.78,0,.45,.45,1.8,locoMetal);
+ for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.18,12),mat(0xf4d58c));lamp.rotation.x=Math.PI/2;lamp.position.set(-4.72,1.35,side*.48);loco.add(lamp)}
  const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.85,10),locoMetal);exhaust.position.set(-1.9,2.55,-.65);loco.add(exhaust);
 }
 // overhead pipes, tanks and service buildings
