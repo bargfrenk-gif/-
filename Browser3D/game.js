@@ -194,8 +194,8 @@ fbox(-8,1,-100,.22,2,.22,fence);fbox(8,1,-100,.22,2,.22,fence);fbox(0,2.05,-100,
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=160;const ctx=canvas.getContext('2d');
  ctx.fillStyle='#eee2cf';ctx.fillRect(0,0,768,160);ctx.fillStyle='#6e3029';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('БРИКЕТНЫЙ ЦЕХ',384,82);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
- const plaque=new THREE.Mesh(new THREE.PlaneGeometry(17,3.5),new THREE.MeshBasicMaterial({map:texture}));
- plaque.position.set(-18,9.5,52.1);plaque.rotation.y=Math.atan2(17.1724,79.36);factory.add(plaque);
+ const plaque=new THREE.Mesh(new THREE.PlaneGeometry(14,2.4),new THREE.MeshBasicMaterial({map:texture}));
+ plaque.position.set(-48,5,30.18);factory.add(plaque);
 }
 // receiving / unloading hall and twin peat hoppers
 fbox(31,5,-25,27,10,22,mat(0xaaa99d));
@@ -269,7 +269,7 @@ peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
 }
 // overhead pipes, tanks and service buildings
 for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,9,16),mat(0x9ba6a2,.45));tank.position.set(x,4.5,-37);tank.castShadow=true;factory.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.35,16),factoryRoof);cap.position.set(x,9.1,-37);factory.add(cap)}
-fbox(-48,3,23,18,6,14,mat(0xc3bca9));
+fbox(-48,3,23,18,6,14,mat(0xd5b4b1));fbox(-53,3.2,30.12,3,1.3,.12,windowMat);fbox(-43,3.2,30.12,3,1.3,.12,windowMat);
 for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
 // Factory collision zone and a quick travel control for mobile exploration
 factoryColliders.push({x:-963,z:525,rx:34,rz:66},{x:-914,z:513,rx:16,rz:13},{x:-919,z:566,rx:17,rz:12},{x:-993,z:561,rx:10,rz:8},{x:-897,z:501,rx:8,rz:8});worldColliders.push(...factoryColliders);
