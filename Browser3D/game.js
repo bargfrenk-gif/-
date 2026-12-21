@@ -285,7 +285,7 @@ peatWagon(-55);peatWagon(-18);peatWagon(55);
   funnel.rotation.y=Math.PI/4;funnel.position.set(0,.35,0);funnel.scale.set(1.75,1,1);funnel.castShadow=true;h.add(funnel);
   box(h,0,-.18,0,1.65,.24,.8,hopperEdge);
   for(const x of [-2.7,-1.35,0,1.35,2.7]){
-   box(h.x===undefined?h:h,x,2.48,0,.08,.12,1.55,hopperEdge);
+   box(h,x,2.48,0,.08,.12,1.55,hopperEdge);
   }
   for(const side of [-1,1]){
    for(const x of [-3.1,3.1]){
