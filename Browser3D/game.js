@@ -10,7 +10,7 @@ function makeGroundTexture(){const c=document.createElement('canvas');c.width=c.
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3200);
 const highSpecDevice=(navigator.deviceMemory||4)>=8,pixelCap=highSpecDevice?2:1.7;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,2.0));
+const hemiLight=new THREE.HemisphereLight(0xd9efff,0x526044,2.0);scene.add(hemiLight);
 const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(highSpecDevice?3072:2048,highSpecDevice?3072:2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;sun.shadow.radius=3;scene.add(sun);scene.add(sun.target);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const grass=new THREE.MeshStandardMaterial({color:0xffffff,map:makeGroundTexture(),roughness:1}),road=mat(0x454a47),roadEdge=mat(0xaaa99a),wood=mat(0x74533a),white=mat(0xe4ddc9),roofMats=[mat(0x713d31),mat(0x4b5150),mat(0x6e5140),mat(0x873f32)],windowMat=new THREE.MeshStandardMaterial({color:0x9dc6ca,roughness:.22,metalness:.15}),dark=mat(0x302a25);
@@ -166,7 +166,7 @@ car(-11,-68,0x526d78);car(12,104,0x8a6c4d);car(-12,166,0x6d7770);
 const clouds=[];const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f4ef,roughness:1,transparent:true,opacity:.72});
 for(let n=0;n<12;n++){const c=new THREE.Group();c.position.set((Math.random()-.5)*280,48+Math.random()*18,(Math.random()-.5)*300);for(let q=0;q<5;q++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2,10,8),cloudMat);puff.position.set((q-2)*3,Math.random()*2,Math.random()*2);c.add(puff)}scene.add(c);clouds.push(c)}
 const dayButton=document.createElement('button');dayButton.className='pill';dayButton.textContent='Время: день';dayButton.style.cssText='position:absolute;right:15px;top:76px;pointer-events:auto';document.querySelector('#hud').appendChild(dayButton);
-let evening=false;dayButton.onclick=()=>{evening=!evening;const target=evening?0x25364b:0x9db9b6;scene.background.setHex(target);scene.fog.color.setHex(target);sun.color.setHex(evening?0xffa66d:0xffe4bd);sun.intensity=evening?1.15:3;scene.children.forEach(o=>{if(o.material===lampGlow)o.material.color.setHex(evening?0xffc66e:0xffe2a1)});dayButton.textContent=evening?'Время: вечер':'Время: день';say(evening?'Вечер в Туховичах':'Дневной свет')};
+let evening=false;dayButton.onclick=()=>{evening=!evening;const target=evening?0x25364b:0x9db9b6;scene.background.setHex(target);scene.fog.color.setHex(target);skyMat.uniforms.topColor.value.setHex(evening?0x101d36:0x477da0);skyMat.uniforms.horizonColor.value.setHex(evening?0xd17d62:0xd9c7a2);skyMat.uniforms.sunColor.value.setHex(evening?0xff8a54:0xffd49a);sun.color.setHex(evening?0xffa66d:0xffe4bd);sun.intensity=evening?1.15:3;hemiLight.intensity=evening?0.65:2;scene.children.forEach(o=>{if(o.material===lampGlow)o.material.color.setHex(evening?0xffc66e:0xffe2a1)});dayButton.textContent=evening?'Время: вечер':'Время: день';say(evening?'Вечер в Туховичах':'Дневной свет')};
 
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))});
 say('Добро пожаловать в Туховичи!');
@@ -247,3 +247,49 @@ const factoryBtn=document.createElement('button');
 factoryBtn.className='pill';factoryBtn.textContent='К ЗАВОДУ';factoryBtn.style.cssText='position:absolute;right:15px;top:118px;pointer-events:auto';
 document.querySelector('#hud').appendChild(factoryBtn);
 factoryBtn.onclick=()=>{player.position.set(-205,0,90);yaw=0;pitch=.25;say('Торфобрикетный завод «Ляховичский»')};
+
+// High-detail ground life: instanced wild grass and meadow flowers (one draw call each).
+// Scatter is deliberately kept away from the paved village roads for clean navigation.
+{
+ const bladeGeo=new THREE.ConeGeometry(.075,.62,3);bladeGeo.translate(0,.29,0);
+ const grassMat=new THREE.MeshStandardMaterial({color:0x91a96a,roughness:1});
+ const grassCount=11500, grassInstances=new THREE.InstancedMesh(bladeGeo,grassMat,grassCount), dummy=new THREE.Object3D();
+ const flowerGeo=new THREE.IcosahedronGeometry(.105,1), flowerMat=new THREE.MeshStandardMaterial({color:0xe6c78a,roughness:.8,emissive:0x241808});
+ const flowerInstances=new THREE.InstancedMesh(flowerGeo,flowerMat,1250);
+ let gi=0,fi=0;
+ for(let tries=0;tries<grassCount*4&&gi<grassCount;tries++){
+  const x=(Math.random()-.5)*1050,z=(Math.random()-.5)*1050;
+  if(Math.abs(x)<11 || (Math.abs(z)<3&&Math.abs(x)<180) || Math.abs(x+37)<4 || Math.abs(x-36)<4)continue;
+  if(Math.abs(x)<125&&Math.abs(z)<205&&houseSpots.some(p=>Math.hypot(x-p[0],z-p[1])<8))continue;
+  const s=.55+Math.random()*.9;dummy.position.set(x,.03,z);dummy.rotation.set((Math.random()-.5)*.12,Math.random()*Math.PI,0);dummy.scale.set(s,.65+s*.45,s);dummy.updateMatrix();grassInstances.setMatrixAt(gi,dummy.matrix);
+  if(grassInstances.setColorAt){const v=.72+Math.random()*.45;grassInstances.setColorAt(gi,new THREE.Color(v*.82,v,v*.68))}
+  gi++;
+ }
+ for(let tries=0;tries<5000&&fi<1250;tries++){
+  const x=(Math.random()-.5)*780,z=(Math.random()-.5)*780;
+  if(Math.abs(x)<12||Math.abs(z)<4)continue;
+  dummy.position.set(x,.18,z);dummy.rotation.set(0,Math.random()*Math.PI,0);const s=.7+Math.random()*.8;dummy.scale.setScalar(s);dummy.updateMatrix();flowerInstances.setMatrixAt(fi,dummy.matrix);fi++;
+ }
+ grassInstances.count=gi;flowerInstances.count=fi;grassInstances.instanceMatrix.needsUpdate=true;flowerInstances.instanceMatrix.needsUpdate=true;
+ if(grassInstances.instanceColor)grassInstances.instanceColor.needsUpdate=true;
+ grassInstances.castShadow=false;grassInstances.receiveShadow=false;flowerInstances.castShadow=false;
+ scene.add(grassInstances,flowerInstances);
+}
+// Factory finishing pass: roof seams, industrial wall ribs, yard lamps and warning lights.
+{
+ const rib=mat(0x424c50,.72), warm= new THREE.MeshBasicMaterial({color:0xffb66e});
+ for(let x=-47;x<=11;x+=4)fbox(x,12.15,-13,.16,.22,29,rib);
+ for(let z=-26;z<=0;z+=4)fbox(-18,12.15,z,62,.18,.18,rib);
+ for(let x=-65;x<=65;x+=18){fbox(x,4.2,-52,.22,8,.22,metal);const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),warm);glow.position.set(x,8.35,-52);factory.add(glow)}
+ for(let x=-45;x<=8;x+=9){fbox(x,2.4,1.18,.28,4.8,.22,rib)}
+}
+// Small roadside reflector posts add scale and a stronger sense of place.
+{
+ const postMat=mat(0xe4ddc9),reflect=new THREE.MeshBasicMaterial({color:0xffe5b0});
+ for(let z=-205;z<=205;z+=12)for(const side of [-1,1]){
+  const p=box(scene,side*5.15,.42,z,.13,.84,.13,postMat);
+  box(scene,side*5.15,.62,z+.07,.14,.12,.035,reflect);
+ }
+}
+// Evening mode also lights the village lamps without adding real-time point-light cost.
+
