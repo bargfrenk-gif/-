@@ -7,7 +7,6 @@ on:
 permissions:
   contents: read
   pages: write
-  administration: write
   id-token: write
 concurrency:
   group: pages
@@ -23,8 +22,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Check JavaScript syntax
         run: node --input-type=module --check < Browser3D/game.js
       - name: Prepare site
