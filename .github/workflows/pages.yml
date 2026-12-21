@@ -22,6 +22,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Check JavaScript syntax
+        run: node --input-type=module --check < Browser3D/game.js
       - name: Prepare site
         run: mkdir -p dist && cp -R Browser3D/. dist/
       - name: Upload site
