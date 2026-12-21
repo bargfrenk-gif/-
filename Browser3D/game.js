@@ -185,6 +185,32 @@ function fbox(x,y,z,w,h,d,m){return box(factory,x,y,z,w,h,d,m)}
 // broad industrial yard and service apron
 const factoryGround=new THREE.Mesh(new THREE.PlaneGeometry(340,200),concrete);
 factoryGround.rotation.x=-Math.PI/2;factoryGround.position.set(-75,.018,0);factoryGround.receiveShadow=true;factory.add(factoryGround);
+ // Locomotive depot facade: aligned to mapped building 137815420 and its incoming 750 mm track.
+ {
+  const depotDoor=mat(0x343b3c,.78),depotFrame=mat(0x8c928b,.68),depotTrim=mat(0xc5b78f,.7);
+  const depotYaw=-1.318,doorCenters=[-88,-74];
+  for(const z of doorCenters){
+   const opening=fbox(-140,3.15,z,.22,6.3,9.1,depotDoor);opening.rotation.y=depotYaw;
+   for(const side of [-1,1]){
+    const x=-140+side*1.12,zp=z+side*4.38;
+    const jamb=fbox(x,3.25,zp,.42,6.6,.5,depotFrame);jamb.rotation.y=depotYaw;
+   }
+   const lintel=fbox(-140,6.45,z,10.8,.42,.52,depotFrame);lintel.rotation.y=depotYaw;
+   const seam=fbox(-140,3.1,z,.1,5.8,.12,depotTrim);seam.rotation.y=depotYaw;
+   for(let n=0;n<5;n++){
+    const rib=fbox(-140,1.0+n*1.0,z,9.0,.07,.08,depotFrame);rib.rotation.y=depotYaw;
+   }
+  }
+  const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=128;
+  const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#283638';signCtx.fillRect(0,0,768,128);
+  signCtx.strokeStyle='#d5c08d';signCtx.lineWidth=7;signCtx.strokeRect(5,5,758,118);
+  signCtx.fillStyle='#f0e2c2';signCtx.font='bold 54px Arial';signCtx.textAlign='center';signCtx.textBaseline='middle';
+  signCtx.fillText('ЛОКОМОТИВНОЕ ДЕПО',384,66);
+  const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(13,2.2),new THREE.MeshBasicMaterial({map:signTex}));
+  sign.position.set(-140,7.9,-81);sign.rotation.y=depotYaw;factory.add(sign);
+ }
+
 // perimeter fence and gates
 const fence=mat(0x68716c);
 for(let x=-250;x<=70;x+=5){if(Math.abs(x)>8)fbox(x,1,-100,.12,2,.12,fence);fbox(x,1,100,.12,2,.12,fence)}
