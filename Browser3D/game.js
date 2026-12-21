@@ -50,11 +50,11 @@ box(g,0,.16,d/2+1.05,2.8,.22,1.8,wood);for(let px of [-1.15,1.15])box(g,px,1,d/2
 const fenceM=mat(0xb4a68d);for(let side of [-1,1]){for(let q=-1;q<=1;q++){box(g,side*(w/2+1.7),.65,q*(d/2+2.2),.12,1.25,.12,fenceM)}for(let yy of [.38,.85])box(g,side*(w/2+1.7),yy,0,.12,.12,d+4.4,fenceM)}
 for(let q of [-1,1])for(let xx=-1;xx<=1;xx++)box(g,xx*(w/2+1.7),.65,q*(d/2+2.2),w/2+1.8,.12,.12,fenceM);
 const yard=new THREE.Mesh(new THREE.PlaneGeometry(w+8,d+10),mat(0x78905b));yard.rotation.x=-Math.PI/2;yard.position.set(0,.012,0);yard.receiveShadow=true;g.add(yard);
-if(idx%3===0){tree(-w/2-2,d/2+2,.65);tree(w/2+2,-d/2-2,.55)}
+if(idx%3===0)fallbackDecor.push(tree(-w/2-2,d/2+2,.65),tree(w/2+2,-d/2-2,.55))
 }
 houseSpots.forEach((p,i)=>house(p[0],p[1],i));
 // scattered utility poles
-for(let z=-180;z<190;z+=34){for(let x of [-7,7]){box(scene,x,4,z,.18,8,.18,wood);box(scene,x,7.6,z,.2,.16,2.2,wood)}}
+for(let z=-180;z<190;z+=34){for(let x of [-7,7])fallbackDecor.push(box(scene,x,4,z,.18,8,.18,wood),box(scene,x,7.6,z,.2,.16,2.2,wood))}
 // Player character, stylized but detailed
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0xd4a47f),shirt=mat(0x345f59),pants=mat(0x293541),shoe=mat(0x202326),hair=mat(0x382d27);
@@ -115,7 +115,7 @@ if(forestPolygons.length){
  }
  trunks.count=treeCount;crowns.count=treeCount;trunks.instanceMatrix.needsUpdate=true;crowns.instanceMatrix.needsUpdate=true;if(crowns.instanceColor)crowns.instanceColor.needsUpdate=true;trunks.castShadow=false;crowns.castShadow=false;scene.add(trunks,crowns);
 }
-osmWindowInstances.count=osmWindowCount;osmDoorInstances.count=osmDoorCount;if(osmWindowCount)scene.add(osmWindowInstances);if(osmDoorCount)scene.add(osmDoorInstances);if(buildingCount>4){proceduralHouses.forEach(h=>h.visible=false);fallbackRoads.forEach(o=>o.visible=false);fallbackDecor.forEach(o=>o.visible=false);if(forestPolygons.length)fallbackTrees.forEach(o=>o.visible=false);worldColliders.length=0;worldColliders.push(...osmColliders,...factoryColliders)}say('Карта деревни: '+roadCount+' дорог, '+buildingCount+' зданий, '+poiCount+' мест')}catch(e){console.warn('OSM map fallback',e);say('Работает автономная 3D-карта деревни')}finally{mapReady=true;revealGame()}}
+osmWindowInstances.count=osmWindowCount;osmDoorInstances.count=osmDoorCount;if(osmWindowCount)scene.add(osmWindowInstances);if(osmDoorCount)scene.add(osmDoorInstances);if(buildingCount>4){proceduralHouses.forEach(h=>h.visible=false);fallbackRoads.forEach(o=>o.visible=false);fallbackDecor.forEach(o=>o.visible=false);fallbackTrees.forEach(o=>o.visible=false);worldColliders.length=0;worldColliders.push(...osmColliders,...factoryColliders)}say('Карта деревни: '+roadCount+' дорог, '+buildingCount+' зданий, '+poiCount+' мест')}catch(e){console.warn('OSM map fallback',e);say('Работает автономная 3D-карта деревни')}finally{mapReady=true;revealGame()}}
 loadVillageMap();
 
 // Compact live minimap and location readout
