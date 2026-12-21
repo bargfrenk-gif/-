@@ -1,0 +1,61 @@
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db9b6);scene.fog=new THREE.FogExp2(0x9db9b6,.0048);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,2.0));
+const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;sun.shadow.bias=-.0002;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x667d4c),road=mat(0x454a47),roadEdge=mat(0xaaa99a),wood=mat(0x74533a),white=mat(0xe4ddc9),roofMats=[mat(0x713d31),mat(0x4b5150),mat(0x6e5140),mat(0x873f32)],windowMat=new THREE.MeshStandardMaterial({color:0x9dc6ca,roughness:.22,metalness:.15}),dark=mat(0x302a25);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function roadStrip(x,z,w,d){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),road);o.rotation.x=-Math.PI/2;o.position.set(x,.005,z);o.receiveShadow=true;scene.add(o)}
+// Village lanes and grassy verges
+roadStrip(0,0,9,430);roadStrip(-37,18,4.5,230);roadStrip(36,-12,4,210);roadStrip(0,-62,190,5);roadStrip(0,64,180,4);
+for(let z=-210;z<220;z+=18){box(scene,0,.02,z,9.3,.035,.16,roadEdge)}
+// Distant rolling tree line
+const trunkM=mat(0x594431),leafMats=[mat(0x294b37),mat(0x365b3c),mat(0x496a43),mat(0x607a4a)];
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.22*s,2.2*s,7),trunkM);t.position.y=1.1*s;t.castShadow=true;g.add(t);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.05-k*.12)*s,1),leafMats[(Math.random()*leafMats.length)|0]);crown.position.set((Math.random()-.5)*.25*s,(2.25+k*.45)*s,(Math.random()-.5)*.25*s);crown.castShadow=true;g.add(crown)}return g}
+for(let i=0;i<180;i++){const a=Math.random()*Math.PI*2,r=105+Math.random()*115;tree(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.9)}
+// Houses along both sides of the main village road
+const houseSpots=[];for(let side of [-1,1])for(let z=-174;z<=174;z+=25+Math.random()*7)houseSpots.push([side*(13+Math.random()*7),z]);
+function house(x,z,idx){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const w=7+Math.random()*3,d=7+Math.random()*3,h=3.1+Math.random()*.6;const wall= [white,mat(0xc4b08d),mat(0xb9c2b5),mat(0xd4c4a8)][idx%4];box(g,0,h/2,0,w,h,d,wall);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,2.2,4),roofMats[idx%4]);roof.rotation.y=Math.PI/4;roof.position.y=h+1.05;roof.castShadow=true;roof.receiveShadow=true;g.add(roof);
+for(const face of [-1,1])for(const xx of [-w*.27,w*.27]){box(g,xx,1.9,face*(d/2+.025),1.05,1.05,.08,white);box(g,xx,1.9,face*(d/2+.075),.78,.78,.045,windowMat);box(g,xx,1.9,face*(d/2+.11),.06,1.05,.05,dark);box(g,xx,1.9,face*(d/2+.11),.82,.06,.05,dark)}
+box(g,0,1.05,d/2+.06,1.1,2.1,.12,wood);
+const chimney=box(g,w*.25,h+2.1,-d*.2,.55,1.4,.6,mat(0x8c8173));chimney.castShadow=true;
+// small porch
+box(g,0,.16,d/2+1.05,2.8,.22,1.8,wood);for(let px of [-1.15,1.15])box(g,px,1,d/2+1.65,.12,2,.12,white);
+// garden fence
+const fenceM=mat(0xb4a68d);for(let side of [-1,1]){for(let q=-1;q<=1;q++){box(g,side*(w/2+1.7),.65,q*(d/2+2.2),.12,1.25,.12,fenceM)}for(let yy of [.38,.85])box(g,side*(w/2+1.7),yy,0,.12,.12,d+4.4,fenceM)}
+for(let q of [-1,1])for(let xx=-1;xx<=1;xx++)box(g,xx*(w/2+1.7),.65,q*(d/2+2.2),w/2+1.8,.12,.12,fenceM);
+const yard=new THREE.Mesh(new THREE.PlaneGeometry(w+8,d+10),mat(0x78905b));yard.rotation.x=-Math.PI/2;yard.position.set(0,.012,0);yard.receiveShadow=true;g.add(yard);
+if(idx%3===0){tree(-w/2-2,d/2+2,.65);tree(w/2+2,-d/2-2,.55)}
+}
+houseSpots.forEach((p,i)=>house(p[0],p[1],i));
+// scattered utility poles
+for(let z=-180;z<190;z+=34){for(let x of [-7,7]){box(scene,x,4,z,.18,8,.18,wood);box(scene,x,7.6,z,.2,.16,2.2,wood)}}
+// Player character, stylized but detailed
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xd4a47f),shirt=mat(0x345f59),pants=mat(0x293541),shoe=mat(0x202326),hair=mat(0x382d27);
+const torso= new THREE.Mesh(new THREE.CapsuleGeometry(.48,.75,5,10),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);
+const haircap=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI*.48),hair);haircap.position.y=2.43;player.add(haircap);
+const legs=[];for(let x of [-.22,.22]){const l=new THREE.Group();l.position.set(x,1.05,0);player.add(l);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.65,4,8),pants);leg.position.y=-.25;leg.castShadow=true;l.add(leg);const foot=box(l,0,-.66,.1,.32,.18,.52,shoe);legs.push(l)}
+const arms=[];for(let x of [-.58,.58]){const a=new THREE.Group();a.position.set(x,1.85,0);player.add(a);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.62,4,8),shirt);arm.rotation.z=x<0?-.12:.12;arm.position.y=-.34;arm.castShadow=true;a.add(arm);arms.push(a)}
+player.position.set(0,0,0);
+let yaw=0,pitch=.22,third=true,running=false,vy=0,onGround=true;const velocity=new THREE.Vector3();let joy={x:0,y:0};
+const toast=document.querySelector('#toast');let toastTimer;function say(t){toast.textContent=t;toast.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.opacity=0,1700)}
+const joyEl=document.querySelector('#joystick'),stick=document.querySelector('#stick');let joyPointer=null;
+function joyMove(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=43,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;stick.style.transform=`translate(${joy.x*max}px,${joy.y*max}px)`}
+joyEl.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e)});joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e)});function joyEnd(e){if(e.pointerId===joyPointer){joyPointer=null;joy={x:0,y:0};stick.style.transform='translate(0,0)'}}joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+let lookPointer=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<160&&e.clientY>innerHeight-190)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.85)});renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
+document.querySelector('#view').onclick=()=>{third=!third;document.querySelector('#view').textContent=third?'Вид: сзади':'Вид: от первого лица';say(third?'Камера за персонажем':'Вид от первого лица')};
+document.querySelector('#run').onpointerdown=()=>running=true;document.querySelector('#run').onpointerup=()=>running=false;document.querySelector('#run').onpointercancel=()=>running=false;
+document.querySelector('#jump').onclick=()=>{if(onGround){vy=7.2;onGround=false}};
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')document.querySelector('#jump').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const clock=new THREE.Clock();const camTarget=new THREE.Vector3();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);const forward=-(joy.y||0)+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),strafe=(joy.x||0)+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const move=new THREE.Vector3(strafe,0,forward);if(move.length()>1)move.normalize();const speed=(running||keys.shift?8.2:4.3);const direction=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(direction.z,0,-direction.x);velocity.set(0,0,0).addScaledVector(direction,move.z*speed).addScaledVector(right,move.x*speed);player.position.addScaledVector(velocity,dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-215,215);if(move.lengthSq()>.02){player.rotation.y=Math.atan2(velocity.x,velocity.z);const swing=Math.sin(performance.now()*.012*(running?1.5:1))*Math.min(1,move.length());legs[0].rotation.x=swing*.65;legs[1].rotation.x=-swing*.65;arms[0].rotation.x=-swing*.5;arms[1].rotation.x=swing*.5}else{legs.forEach(l=>l.rotation.x*=.8);arms.forEach(a=>a.rotation.x*=.8)}
+vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
+const offset=third?new THREE.Vector3(Math.sin(yaw)*-7,3.3+pitch*2,Math.cos(yaw)*-7):new THREE.Vector3(0,2.15,0);camera.position.lerp(camTarget.copy(player.position).add(offset),1-Math.exp(-7*dt));const look=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*4,1.8+pitch*3,Math.cos(yaw)*4));camera.lookAt(look);renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+setTimeout(()=>{const l=document.querySelector('#loading');l.style.opacity=0;setTimeout(()=>l.remove(),650);say('Добро пожаловать в Туховичи!')},900);
