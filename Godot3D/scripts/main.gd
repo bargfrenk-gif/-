@@ -21,11 +21,11 @@ func _mat(color: Color, roughness := 0.9) -> StandardMaterial3D:
 	m.roughness = roughness
 	return m
 
-func _box(parent: Node3D, size: Vector3, pos: Vector3, material: Material, name := "Mesh") -> MeshInstance3D:
+func _box(parent: Node3D, size: Vector3, pos: Vector3, material: Material, node_name := "Mesh") -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var node := MeshInstance3D.new()
-	node.name = name
+	node.name = node_name
 	node.mesh = mesh
 	node.position = pos
 	node.material_override = material
@@ -113,7 +113,6 @@ func _make_house(pos: Vector3, scale_factor := 1.0, wall_color := Color(0.76, 0.
 		_box(house, Vector3(1.25, 1.15, 0.16) * s, Vector3(x, 2.45, 3.59) * s, window_mat, "Window")
 		_box(house, Vector3(1.38, 0.12, 0.2) * s, Vector3(x, 2.45, 3.7) * s, trim, "WindowSill")
 	_box(house, Vector3(0.65, 1.8, 0.65) * s, Vector3(2.8, 5.9, -1.7) * s, _mat(Color(0.42, 0.35, 0.29)), "Chimney")
-	# Yard fence and gate
 	for z in [-6.0, 6.0]:
 		for x in range(-6, 7):
 			if z > 0 and x >= -1 and x <= 1:
@@ -155,7 +154,6 @@ func _make_village() -> void:
 	var colors := [Color(0.78,0.70,0.56), Color(0.68,0.70,0.61), Color(0.78,0.73,0.64), Color(0.67,0.61,0.49)]
 	for i in range(positions.size()):
 		_make_house(positions[i], rng.randf_range(0.82, 1.12), colors[i % colors.size()])
-		# Small shed beside each homestead
 		var shed := Node3D.new()
 		shed.position = positions[i] + Vector3(8, 0, -5)
 		add_child(shed)
@@ -181,7 +179,7 @@ func _make_player() -> void:
 	add_child(player)
 
 func _make_ui() -> void:
-	var ui := CanvasLayer.new()
+	var ui := Control.new()
 	ui.name = "MobileControls"
 	ui.set_script(UI_SCRIPT)
 	add_child(ui)
