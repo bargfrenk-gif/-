@@ -1,3 +1,4 @@
+document.documentElement.dataset.gameBuild='66';window.__gameBuild='66';
 import * as THREE from 'three';
 const fallbackDecor=[],fallbackTrees=[];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c4ce);scene.fog=new THREE.FogExp2(0xa9c4ce,.00082);
