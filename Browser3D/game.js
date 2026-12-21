@@ -267,6 +267,16 @@ peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
  box(loco,-4.75,.78,0,.45,.45,2.6,locoMetal);
  for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.18,12),mat(0xf4d58c));lamp.rotation.x=Math.PI/2;lamp.position.set(-4.72,1.35,side*.85);loco.add(lamp)}
  const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.85,10),locoMetal);exhaust.position.set(-1.9,2.55,-.65);loco.add(exhaust);
+ // A worker's bicycle, visible in the documented Lyakhovich TU6A-3328 photograph.
+ {
+  const bikeMetal=mat(0x252c2e,.45),bikeRubber=mat(0x171a1b,.85),bikeSeat=mat(0x262222);
+  const rear=[-3.45,1.12,1.48],front=[-1.65,1.12,1.48],crank=[-2.55,1.16,1.48],seat=[-2.9,1.86,1.48],head=[-1.95,1.52,1.48],bar=[-1.78,1.95,1.48];
+  for(const x of [-3.45,-1.65]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,7,20),bikeRubber);wheel.position.set(x,1.12,1.48);loco.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.13,8),bikeMetal);hub.rotation.x=Math.PI/2;hub.position.set(x,1.12,1.48);loco.add(hub)}
+  function bikeBar(a,b,r=.035){const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=vb.clone().sub(va),rod=new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),6),bikeMetal);rod.position.copy(va.add(vb).multiplyScalar(.5));rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());loco.add(rod)}
+  bikeBar(rear,crank);bikeBar(crank,front);bikeBar(front,head);bikeBar(head,seat);bikeBar(seat,rear);bikeBar(seat,crank);bikeBar(head,bar);bikeBar(bar,[-1.55,1.95,1.48],.045);
+  bikeBar(seat,[-3.02,2.0,1.48],.045);const saddle=box(loco,-3.02,2.04,1.48,.38,.09,.18,bikeSeat);saddle.rotation.z=-.08;
+  const pedal=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.38,6),bikeMetal);pedal.rotation.z=Math.PI/2;pedal.position.set(-2.55,1.16,1.48);loco.add(pedal);
+ }
 }
 // overhead pipes, tanks and service buildings
 for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,9,16),mat(0x9ba6a2,.45));tank.position.set(x,4.5,-37);tank.castShadow=true;factory.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.35,16),factoryRoof);cap.position.set(x,9.1,-37);factory.add(cap)}
