@@ -1,0 +1,23 @@
+name: Validate Tukhovichi 3D
+on:
+  push:
+    branches: [tukhovichi-browser-game]
+    paths:
+      - 'Browser3D/**'
+      - '.github/workflows/validate-game.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: node --input-type=module --check < Browser3D/game.js
+      - name: Check required game files
+        run: |
+          test -s Browser3D/index.html
+          test -s Browser3D/game.js
+          test -s Browser3D/README_RU.md
