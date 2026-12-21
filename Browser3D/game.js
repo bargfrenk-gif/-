@@ -186,9 +186,9 @@ const factoryGround=new THREE.Mesh(new THREE.PlaneGeometry(340,200),concrete);
 factoryGround.rotation.x=-Math.PI/2;factoryGround.position.set(-75,.018,0);factoryGround.receiveShadow=true;factory.add(factoryGround);
 // perimeter fence and gates
 const fence=mat(0x68716c);
-for(let x=-250;x<=70;x+=5){fbox(x,1,-100,.12,2,.12,fence);fbox(x,1,100,.12,2,.12,fence)}
+for(let x=-250;x<=70;x+=5){if(Math.abs(x)>8)fbox(x,1,-100,.12,2,.12,fence);fbox(x,1,100,.12,2,.12,fence)}
 for(let z=-100;z<=100;z+=5){fbox(-250,1,z,.12,2,.12,fence);fbox(70,1,z,.12,2,.12,fence)}
-fbox(0,1,-100,12,2,.2,mat(0x858b80));
+fbox(-8,1,-100,.22,2,.22,fence);fbox(8,1,-100,.22,2,.22,fence);fbox(0,2.05,-100,16,.16,.18,mat(0x858b80));
 // main production hall, long low industrial building with sawtooth-like roof rhythm
 fbox(-18,6,-13,65,12,129,factoryWall);
 {
