@@ -346,8 +346,17 @@ peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
   bikeBar(seat,[-3.02,2.0,1.48],.045);const saddle=box(loco,-3.02,2.04,1.48,.38,.09,.18,bikeSeat);saddle.rotation.z=-.08;
   const pedal=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.38,6),bikeMetal);pedal.rotation.z=Math.PI/2;pedal.position.set(-2.55,1.16,1.48);loco.add(pedal);
  }
+ // A second documented Lyakhovichi engine (TU6MB-548) is parked on the same station track.
+ {
+  const loco2=loco.clone(true);loco2.position.set(67,.38,0);loco2.rotation.y=Math.PI;railGroup.add(loco2);
+  loco2.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.y-1.85)<.02)o.visible=false});
+  const c=document.createElement('canvas');c.width=256;c.height=96;const ctx=c.getContext('2d');
+  ctx.fillStyle='#252a2b';ctx.fillRect(0,0,256,96);ctx.fillStyle='#f0e5c7';ctx.font='bold 68px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('548',128,50);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  for(const side of [-1,1]){const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.48),new THREE.MeshBasicMaterial({map:tex}));plate.position.set(2.2,1.85,side*1.34);if(side<0)plate.rotation.y=Math.PI;loco2.add(plate)}
+ }
 }
-// overhead pipes, tanks and service buildings
+ // overhead pipes, tanks and service buildings
 for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,9,16),mat(0x9ba6a2,.45));tank.position.set(x,4.5,-37);tank.castShadow=true;factory.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.35,16),factoryRoof);cap.position.set(x,9.1,-37);factory.add(cap)}
 fbox(-48,3,23,18,6,14,mat(0xd5b4b1));fbox(-48,1.35,30.23,18,2.5,.16,mat(0xe4d8c6));fbox(-53,3.2,30.12,3,1.3,.12,windowMat);fbox(-43,3.2,30.12,3,1.3,.12,windowMat);
 for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
