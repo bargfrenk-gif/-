@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db9b6);scene.fog=new THREE.FogExp2(0x9db9b6,.00135);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3200);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
+const highSpecDevice=(navigator.deviceMemory||4)>=8,pixelCap=highSpecDevice?2:1.7;
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,2.0));
-const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.0002;scene.add(sun);scene.add(sun.target);
+const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(highSpecDevice?3072:2048,highSpecDevice?3072:2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.0002;scene.add(sun);scene.add(sun.target);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const grass=mat(0x667d4c),road=mat(0x454a47),roadEdge=mat(0xaaa99a),wood=mat(0x74533a),white=mat(0xe4ddc9),roofMats=[mat(0x713d31),mat(0x4b5150),mat(0x6e5140),mat(0x873f32)],windowMat=new THREE.MeshStandardMaterial({color:0x9dc6ca,roughness:.22,metalness:.15}),dark=mat(0x302a25);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
@@ -132,7 +133,7 @@ for(let n=0;n<12;n++){const c=new THREE.Group();c.position.set((Math.random()-.5
 const dayButton=document.createElement('button');dayButton.className='pill';dayButton.textContent='Время: день';dayButton.style.cssText='position:absolute;right:15px;top:76px;pointer-events:auto';document.querySelector('#hud').appendChild(dayButton);
 let evening=false;dayButton.onclick=()=>{evening=!evening;const target=evening?0x25364b:0x9db9b6;scene.background.setHex(target);scene.fog.color.setHex(target);sun.color.setHex(evening?0xffa66d:0xffe4bd);sun.intensity=evening?1.15:3;scene.children.forEach(o=>{if(o.material===lampGlow)o.material.color.setHex(evening?0xffc66e:0xffe2a1)});dayButton.textContent=evening?'Время: вечер':'Время: день';say(evening?'Вечер в Туховичах':'Дневной свет')};
 
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))});
 say('Добро пожаловать в Туховичи!');
 
 
