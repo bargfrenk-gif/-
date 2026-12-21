@@ -1,5 +1,6 @@
 document.documentElement.dataset.gameBuild='66';window.__gameBuild='66';
 import * as THREE from 'three';
+window.__gameStage='module-imported';
 const fallbackDecor=[],fallbackTrees=[];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c4ce);scene.fog=new THREE.FogExp2(0xa9c4ce,.00082);
 // Cinematic sky gradient: bright horizon, deeper blue zenith and a subtle sun halo.
@@ -11,7 +12,7 @@ function makeGroundTexture(){const c=document.createElement('canvas');c.width=c.
 
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3200);
 const highSpecDevice=(navigator.deviceMemory||4)>=8,pixelCap=highSpecDevice?2:1.7;
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false,preserveDrawingBuffer:true});renderer.setClearColor(0xa9c4ce,1);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(innerWidth,innerHeight);renderer.domElement.id='game-canvas';renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__renderError='WebGL context lost';say('Графический движок потерял соединение')});renderer.domElement.addEventListener('webglcontextrestored',()=>{window.__renderError='';say('Графика восстановлена')});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false,preserveDrawingBuffer:true});renderer.setClearColor(0xa9c4ce,1);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(innerWidth,innerHeight);renderer.domElement.id='game-canvas';window.__gameStage='renderer-created';renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__renderError='WebGL context lost';say('Графический движок потерял соединение')});renderer.domElement.addEventListener('webglcontextrestored',()=>{window.__renderError='';say('Графика восстановлена')});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const hemiLight=new THREE.HemisphereLight(0xd9efff,0x526044,2.0);scene.add(hemiLight);
 const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(highSpecDevice?3072:2048,highSpecDevice?3072:2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;sun.shadow.radius=3;scene.add(sun);scene.add(sun.target);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
@@ -180,6 +181,7 @@ car(-11,-68,0x526d78);car(12,104,0x8a6c4d);car(-12,166,0x6d7770);
 // Gentle cloud puffs drifting high above the village
 const clouds=[];const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f4ef,roughness:1,transparent:true,opacity:.72});
 for(let n=0;n<12;n++){const c=new THREE.Group();c.position.set((Math.random()-.5)*280,48+Math.random()*18,(Math.random()-.5)*300);for(let q=0;q<5;q++){const puff=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2,10,8),cloudMat);puff.position.set((q-2)*3,Math.random()*2,Math.random()*2);c.add(puff)}scene.add(c);clouds.push(c)}
+window.__gameStage='before-day-control';
 const dayButton=document.createElement('button');dayButton.className='pill';dayButton.textContent='Время: день';dayButton.style.cssText='position:absolute;right:15px;top:76px;pointer-events:auto';document.querySelector('#hud').appendChild(dayButton);
 let evening=false;dayButton.onclick=()=>{evening=!evening;const target=evening?0x25364b:0xa9c4ce;scene.background.setHex(target);scene.fog.color.setHex(target);skyMat.uniforms.topColor.value.setHex(evening?0x101d36:0x477fae);skyMat.uniforms.horizonColor.value.setHex(evening?0xd17d62:0xc8d9dc);skyMat.uniforms.sunColor.value.setHex(evening?0xff8a54:0xffe5bf);sun.color.setHex(evening?0xffa66d:0xffe4bd);sun.intensity=evening?1.15:3;hemiLight.intensity=evening?0.65:2;scene.children.forEach(o=>{if(o.material===lampGlow)o.material.color.setHex(evening?0xffc66e:0xffe2a1)});dayButton.textContent=evening?'Время: вечер':'Время: день';say(evening?'Вечер в Туховичах':'Дневной свет')};
 
@@ -404,6 +406,7 @@ fbox(-48,3,23,18,6,14,mat(0xd5b4b1));fbox(-48,1.35,30.23,18,2.5,.16,mat(0xe4d8c6
 for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
 // Factory collision zone and a quick travel control for mobile exploration
 factoryColliders.push({x:-963,z:525,rx:34,rz:66},{x:-914,z:513,rx:16,rz:13},{x:-919,z:566,rx:17,rz:12},{x:-993,z:561,rx:10,rz:8},{x:-897,z:501,rx:8,rz:8});worldColliders.push(...factoryColliders);
+window.__gameStage='factory-controls';
 const factoryBtn=document.createElement('button');
 factoryBtn.className='pill';factoryBtn.textContent='К ЗАВОДУ';factoryBtn.style.cssText='position:absolute;right:15px;top:288px;pointer-events:auto';
 document.querySelector('#hud').appendChild(factoryBtn);
