@@ -1,4 +1,5 @@
 name: Publish Tuhovichi 3D to GitHub Pages
+run-name: Publish Tuhovichi 3D (${{ github.sha }})
 on:
   push:
     branches: [main]
