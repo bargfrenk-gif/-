@@ -1,4 +1,4 @@
-const CACHE='tukhovichi-3d-v77';
+const CACHE='tukhovichi-3d-v78';
 const CORE=['./','./index.html','./game.js','./tukhovichi-osm.json','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(CORE);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
