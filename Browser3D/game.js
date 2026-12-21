@@ -10,7 +10,7 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200),grass);ground.rot
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function roadStrip(x,z,w,d){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),road);o.rotation.x=-Math.PI/2;o.position.set(x,.005,z);o.receiveShadow=true;scene.add(o)}
 // Village lanes and grassy verges
-roadStrip(0,0,9,430);roadStrip(-37,18,4.5,230);roadStrip(36,-12,4,210);roadStrip(0,-62,190,5);roadStrip(0,64,180,4);
+roadStrip(0,0,9,430);roadStrip(-37,18,4.5,230);roadStrip(36,-12,4,210);roadStrip(0,-62,190,5);roadStrip(0,64,180,4);roadStrip(0,-132,260,4.2);roadStrip(0,132,260,4.2);roadStrip(-92,0,4,270);roadStrip(92,0,4,270);
 for(let z=-210;z<220;z+=18){box(scene,0,.02,z,9.3,.035,.16,roadEdge)}
 // Distant rolling tree line
 const trunkM=mat(0x594431),leafMats=[mat(0x294b37),mat(0x365b3c),mat(0x496a43),mat(0x607a4a)];
@@ -24,13 +24,13 @@ for(let i=0;i<180;i++){const a=Math.random()*Math.PI*2,r=105+Math.random()*115;t
  for(let i=0;i<count;i++){
   const a=Math.random()*Math.PI*2, radius=720+Math.random()*1320, x=Math.cos(a)*radius, z=Math.sin(a)*radius, scale=.65+Math.random()*.95;
   dummy.position.set(x,1.2*scale,z);dummy.scale.setScalar(scale);dummy.rotation.y=Math.random()*Math.PI;dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-  const layer=crowns[i%crowns.length];dummy.position.set(x,(2.25+Math.random()*.6)*scale,z);dummy.scale.setScalar(1.05*scale);dummy.rotation.set(Math.random()*.2,Math.random()*Math.PI,Math.random()*.2);dummy.updateMatrix();layer.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(x,(2.25+Math.random()*.6)*scale,z);dummy.scale.setScalar(1.05*scale);dummy.rotation.set(Math.random()*.2,Math.random()*Math.PI,Math.random()*.2);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);
  }
- trunks.castShadow=false;scene.add(trunks);for(const c of crowns){c.castShadow=false;scene.add(c)}
+ trunks.castShadow=false;crowns.castShadow=false;scene.add(trunks,crowns);
 }
 // Houses along both sides of the main village road
 const houseSpots=[];for(let side of [-1,1])for(let z=-174;z<=174;z+=25+Math.random()*7)houseSpots.push([side*(13+Math.random()*7),z]);
-const proceduralHouses=[],worldColliders=[],osmColliders=[];function house(x,z,idx){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);proceduralHouses.push(g);const w=7+Math.random()*3,d=7+Math.random()*3,h=3.1+Math.random()*.6;worldColliders.push({x,z,rx:w*.56,rz:d*.56});const wall= [white,mat(0xc4b08d),mat(0xb9c2b5),mat(0xd4c4a8)][idx%4];box(g,0,h/2,0,w,h,d,wall);
+for(let side of [-1,1])for(let z=-112;z<=112;z+=34){houseSpots.push([side*(48+Math.random()*3),z]);houseSpots.push([side*(103+Math.random()*4),z+(Math.random()-.5)*8])}const proceduralHouses=[],worldColliders=[],osmColliders=[];function house(x,z,idx){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);proceduralHouses.push(g);const w=7+Math.random()*3,d=7+Math.random()*3,h=3.1+Math.random()*.6;worldColliders.push({x,z,rx:w*.56,rz:d*.56});const wall= [white,mat(0xc4b08d),mat(0xb9c2b5),mat(0xd4c4a8)][idx%4];box(g,0,h/2,0,w,h,d,wall);
 const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,2.2,4),roofMats[idx%4]);roof.rotation.y=Math.PI/4;roof.position.y=h+1.05;roof.castShadow=true;roof.receiveShadow=true;g.add(roof);
 for(const face of [-1,1])for(const xx of [-w*.27,w*.27]){box(g,xx,1.9,face*(d/2+.025),1.05,1.05,.08,white);box(g,xx,1.9,face*(d/2+.075),.78,.78,.045,windowMat);box(g,xx,1.9,face*(d/2+.11),.06,1.05,.05,dark);box(g,xx,1.9,face*(d/2+.11),.82,.06,.05,dark)}
 box(g,0,1.05,d/2+.06,1.1,2.1,.12,wood);
