@@ -184,6 +184,10 @@ let evening=false;dayButton.onclick=()=>{evening=!evening;const target=evening?0
 
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))});
 say('Добро пожаловать в Туховичи!');
+// Start the core render loop before optional factory/foliage construction; late scene pieces join it live.
+window.__gameDiagnostics={started:true,renderer:'three.js',deviceMemory:navigator.deviceMemory||'unknown'};
+setTimeout(()=>{if(!window.__renderFrames){window.__renderError=window.__renderError||'Первый 3D-кадр не отрисован';let panel=document.getElementById('engine-error');if(!panel){panel=document.createElement('div');panel.id='engine-error';panel.style.cssText='position:fixed;z-index:10;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:16px;border-radius:14px;background:#311d1ddd;color:#fff;text-align:center;font:14px system-ui';document.body.appendChild(panel)}panel.textContent='3D-сцена не запустилась. '+window.__renderError+' Обнови страницу.'}},5000);
+animate();
 
 
 // === Ляховичский торфобрикетный завод: реконструкция промышленной зоны ===
@@ -451,6 +455,4 @@ factoryBtn.onclick=()=>{player.position.set(-945,0,438);yaw=0;pitch=.25;say('Т�
 
 
 // Start the render loop only after the whole village and industrial area have been assembled.
-window.__gameDiagnostics={started:true,renderer:'three.js',deviceMemory:navigator.deviceMemory||'unknown'};
-setTimeout(()=>{if(!window.__renderFrames){window.__renderError=window.__renderError||'Первый 3D-кадр не отрисован';let panel=document.getElementById('engine-error');if(!panel){panel=document.createElement('div');panel.id='engine-error';panel.style.cssText='position:fixed;z-index:10;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:16px;border-radius:14px;background:#311d1ddd;color:#fff;text-align:center;font:14px system-ui';document.body.appendChild(panel)}panel.textContent='3D-сцена не запустилась. '+window.__renderError+' Обнови страницу.'}},5000);
-animate();
+
