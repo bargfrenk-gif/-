@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db9b6);scene.fog=new THREE.FogExp2(0x9db9b6,.0048);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db9b6);scene.fog=new THREE.FogExp2(0x9db9b6,.00135);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3200);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x526044,2.0));
-const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;sun.shadow.bias=-.0002;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.0002;scene.add(sun);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const grass=mat(0x667d4c),road=mat(0x454a47),roadEdge=mat(0xaaa99a),wood=mat(0x74533a),white=mat(0xe4ddc9),roofMats=[mat(0x713d31),mat(0x4b5150),mat(0x6e5140),mat(0x873f32)],windowMat=new THREE.MeshStandardMaterial({color:0x9dc6ca,roughness:.22,metalness:.15}),dark=mat(0x302a25);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(4200,4200),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
@@ -94,7 +94,14 @@ const offset=third?new THREE.Vector3(Math.sin(yaw)*-7,3.3+pitch*2,Math.cos(yaw)*
 
 // Real aerial imagery layer centered on Tukhovichi (Esri World Imagery).
 // Tile mosaic is loaded over the procedural terrain; attribution is shown in the HUD.
-(function loadAerialBase(){const z=16,lat=52.8091,lon=25.96598,n=2**z,cx=Math.floor((lon+180)/360*n),latRad=lat*Math.PI/180,cy=Math.floor((1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n),size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size*3;const ctx=canvas.getContext('2d');ctx.fillStyle='#667d4c';ctx.fillRect(0,0,canvas.width,canvas.height);let loaded=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{ctx.drawImage(im,(dx+1)*size,(dy+1)*size,size,size);if(++loaded===9){const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();const aerial=new THREE.Mesh(new THREE.PlaneGeometry(1833,1833),new THREE.MeshBasicMaterial({map:tex}));aerial.rotation.x=-Math.PI/2;aerial.position.set(0,-.105,0);aerial.renderOrder=0;scene.add(aerial)}};im.onerror=()=>{if(++loaded===9)say('Спутниковая подложка недоступна — работает 3D-карта')};im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+(cy+dy)+'/'+(cx+dx)}})();
+(function loadAerialBase(){
+ const z=15,lat=52.8091,lon=25.96598,n=2**z,centerX=Math.floor((lon+180)/360*n),latRad=lat*Math.PI/180,centerY=Math.floor((1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n),tiles=7,size=256,half=(tiles-1)/2;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=tiles*size;const ctx=canvas.getContext('2d');ctx.fillStyle='#667d4c';ctx.fillRect(0,0,canvas.width,canvas.height);
+ let loaded=0;const total=tiles*tiles;const tileMeters=40075016.686*Math.cos(latRad)/n;
+ function finish(){if(loaded!==total)return;const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;const span=tiles*tileMeters;const aerial=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshBasicMaterial({map:tex}));aerial.rotation.x=-Math.PI/2;aerial.position.set(0,-.105,0);aerial.renderOrder=0;scene.add(aerial)}
+ for(let dy=-half;dy<=half;dy++)for(let dx=-half;dx<=half;dx++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{ctx.drawImage(im,(dx+half)*size,(dy+half)*size,size,size);loaded++;finish()};im.onerror=()=>{loaded++;finish()};im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+(centerY+dy)+'/'+(centerX+dx)}
+ setTimeout(()=>{if(loaded<total)say('Спутниковые снимки загружаются…')},5000);
+})();
 
 // --- Village life: roadside lamps, yards, gardens, parked cars and soft clouds ---
 const metal=mat(0x454b49), lampGlow=new THREE.MeshBasicMaterial({color:0xffe2a1}), flowerColors=[0xe9a4a0,0xf0d58b,0xb6a4dc,0xf1eee0].map(c=>mat(c));
