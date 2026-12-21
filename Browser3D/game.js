@@ -139,7 +139,7 @@ const offset=third?new THREE.Vector3(Math.sin(yaw)*-cameraDistance,3.0+cameraDis
 // Real aerial imagery layer centered on Tukhovichi (Esri World Imagery).
 // Tile mosaic is loaded over the procedural terrain; attribution is shown in the HUD.
 (function loadAerialBase(){
- const z=15,lat=52.8091,lon=25.96598,n=2**z,latRad=lat*Math.PI/180,tileX=(lon+180)/360*n,tileY=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n,centerX=Math.floor(tileX),centerY=Math.floor(tileY),fracX=tileX-centerX,fracY=tileY-centerY,tiles=7,size=256,half=(tiles-1)/2;
+ const z=16,lat=52.8091,lon=25.96598,n=2**z,latRad=lat*Math.PI/180,tileX=(lon+180)/360*n,tileY=(1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n,centerX=Math.floor(tileX),centerY=Math.floor(tileY),fracX=tileX-centerX,fracY=tileY-centerY,tiles=7,size=256,half=(tiles-1)/2;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=tiles*size;const ctx=canvas.getContext('2d');ctx.fillStyle='#667d4c';ctx.fillRect(0,0,canvas.width,canvas.height);
  let loaded=0;const total=tiles*tiles;const tileMeters=40075016.686*Math.cos(latRad)/n;
  function finish(){if(loaded!==total)return;const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;const span=tiles*tileMeters;const aerial=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshBasicMaterial({map:tex}));aerial.rotation.x=-Math.PI/2;aerial.position.set(0,-.105,0);aerial.renderOrder=0;scene.add(aerial);aerialReady=true;revealGame()}
