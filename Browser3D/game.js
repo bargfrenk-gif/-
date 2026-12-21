@@ -88,7 +88,7 @@ const roadSurfaceMats={asphalt:road,paved:road,compacted:mat(0x897f6c),gravel:ma
 for(const w of ways){const tags=w.tags||{};if(w.type==='node'&&Number.isFinite(w.lat)&&Number.isFinite(w.lon)){const p=xy({lat:w.lat,lon:w.lon}),label=tags['name:ru']||tags.name||poiNames[tags.amenity]||poiNames[tags.shop]||poiNames[tags.public_transport];if(label){const pin=new THREE.Mesh(new THREE.CylinderGeometry(.16,.28,.7,8),new THREE.MeshStandardMaterial({color:0xe4c17b,roughness:.5}));pin.position.set(p.x,.36,p.z);pin.castShadow=true;scene.add(pin);addPoiLabel(label,p.x,p.z);poiCount++}continue}if(!w.geometry||w.geometry.length<2)continue;
 if(tags.amenity||tags.shop||tags.leisure||tags.tourism||tags.historic||tags.office||(tags.building&&tags.name)){const label=tags['name:ru']||tags.name||poiNames[tags.amenity]||poiNames[tags.shop]||poiNames[tags.leisure]||poiNames[tags.tourism]||poiNames[tags.historic]||'Офис';if(label){const center=w.geometry.reduce((a,b)=>({lat:a.lat+b.lat/w.geometry.length,lon:a.lon+b.lon/w.geometry.length}),{lat:0,lon:0});const p=xy(center);addPoiLabel(label,p.x,p.z);poiCount++}}const isWoodland=tags.natural==='wood'||tags.landuse==='forest',isWater=tags.natural==='water',isIndustrial=tags.landuse==='industrial',isPark=tags.leisure==='park'||tags.leisure==='playground'||tags.leisure==='sports_centre';if((isWoodland||isWater||['meadow','farmland','grass','industrial','residential','commercial','retail','orchard','allotments','cemetery','village_green','recreation_ground'].includes(tags.landuse)||['scrub','wetland'].includes(tags.natural)||isPark)&&w.geometry.length>=4){const areaPts=w.geometry.map(xy);if(isWoodland)forestPolygons.push(areaPts);const areaShape=new THREE.Shape();areaShape.moveTo(areaPts[0].x,-areaPts[0].z);for(let p=1;p<areaPts.length;p++)areaShape.lineTo(areaPts[p].x,-areaPts[p].z);areaShape.closePath();const areaGeo=new THREE.ShapeGeometry(areaShape);areaGeo.rotateX(-Math.PI/2);const areaColor=isWater?0x477f91:(isWoodland?0x49613b:(isIndustrial?0x777d7a:(tags.landuse==='farmland'?0x8c9560:(isPark?0x5d8052:(tags.landuse==='residential'?0x8a956b:(tags.natural==='wetland'?0x627d70:0x728a55))))));const opacity=isWater?.82:(isIndustrial?.18:(tags.landuse==='residential'?.07:(isPark?.25:.2)));const areaMat=new THREE.MeshStandardMaterial({color:areaColor,roughness:1,side:THREE.DoubleSide,transparent:true,opacity,depthWrite:false});const areaMesh=new THREE.Mesh(areaGeo,areaMat);areaMesh.position.y=isWater?.025:-.055;areaMesh.receiveShadow=true;scene.add(areaMesh)}
 if(tags.waterway){const pts=w.geometry.map(xy);miniMapFeatures.water.push(pts);const width=tags.waterway==='river'?10:tags.waterway==='stream'?1.5:tags.waterway==='drain'?.8:tags.waterway==='ditch'?.55:tags.waterway==='canal'?3.5:1.2,verts=[],indices=[];for(let n=0;n<pts.length;n++){const a=pts[Math.max(0,n-1)],b=pts[Math.min(pts.length-1,n+1)],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,px=-dz/len*width/2,pz=dx/len*width/2;verts.push(pts[n].x+px,.045,pts[n].z+pz,pts[n].x-px,.045,pts[n].z-pz);if(n<pts.length-1){const k=n*2;indices.push(k,k+2,k+1,k+1,k+2,k+3)}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const water=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x477f91,roughness:.22,metalness:.18}));scene.add(water)}if(tags.railway){const pts=w.geometry.map(xy);const verts=[];for(let side of [-1,1]){for(let n=0;n<pts.length;n++){const a=pts[Math.max(0,n-1)],b=pts[Math.min(pts.length-1,n+1)],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;verts.push(pts[n].x-dz/len*side*1.1,.22,pts[n].z+dx/len*side*1.1)}}const railGeo=new THREE.BufferGeometry();railGeo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));const railMat=mat(0x454b50,.4);const railMesh=new THREE.LineSegments(railGeo,new THREE.LineBasicMaterial({color:0x454b50}));scene.add(railMesh)}if(tags.highway){const pts=w.geometry.map(xy);miniMapFeatures.roads.push(pts);const roadName=tags['name:ru']||tags.name;if(roadName&&!seenRoadNames.has(roadName)){seenRoadNames.add(roadName);const rp=pts[Math.floor(pts.length/2)];addPoiLabel(roadName,rp.x,rp.z)}let width=({motorway:8,trunk:7,primary:7,secondary:6,tertiary:5,residential:4.5,unclassified:4,service:2.7,track:2.5,path:1.1,footway:1.1})[tags.highway]||3;const taggedWidth=parseFloat(tags.width||tags['est_width']);if(Number.isFinite(taggedWidth)&&taggedWidth>1&&taggedWidth<14)width=taggedWidth;const roadMat=roadSurfaceMats[tags.surface]||(tags.highway==='track'?roadSurfaceMats.ground:road);const verts=[],indices=[];for(let n=0;n<pts.length;n++){const a=pts[Math.max(0,n-1)],b=pts[Math.min(pts.length-1,n+1)],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,px=-dz/len*width/2,pz=dx/len*width/2;verts.push(pts[n].x+px,.035,pts[n].z+pz,pts[n].x-px,.035,pts[n].z-pz);if(n<pts.length-1){const k=n*2;indices.push(k,k+2,k+1,k+1,k+2,k+3)}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const m=new THREE.Mesh(geo,roadMat);m.receiveShadow=true;scene.add(m);roadCount++}
-if(tags.building){const pts=w.geometry.map(xy);if(pts.length<4)continue;miniMapFeatures.buildings.push(pts);const shape=new THREE.Shape();shape.moveTo(pts[0].x,-pts[0].z);for(let n=1;n<pts.length;n++)shape.lineTo(pts[n].x,-pts[n].z);shape.closePath();const h=Number(tags['building:levels']||0)>0?Math.min(10,Number(tags['building:levels'])*2.8):3.1;const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs),centerX=(minX+maxX)/2,centerZ=(minZ+maxZ)/2;osmColliders.push({x:centerX,z:centerZ,rx:(maxX-minX)/2+.45,rz:(maxZ-minZ)/2+.45});const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);const wall=mat(tags.building==='industrial'?0x99978c:0xc9bea8);const mesh=new THREE.Mesh(geo,wall);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);const bw=Math.max(2,maxX-minX),bd=Math.max(2,maxZ-minZ),cx=centerX,cz=centerZ;let facadeA=pts[0],facadeB=pts[1],facadeLen=0;for(let e=0;e<pts.length;e++){const a=pts[e],b=pts[(e+1)%pts.length],len=Math.hypot(b.x-a.x,b.z-a.z);if(len>facadeLen){facadeLen=len;facadeA=a;facadeB=b}}const edgeDx=facadeB.x-facadeA.x,edgeDz=facadeB.z-facadeA.z,edgeLen=facadeLen||1,midX=(facadeA.x+facadeB.x)/2,midZ=(facadeA.z+facadeB.z)/2;let normalX=-edgeDz/edgeLen,normalZ=edgeDx/edgeLen;if((cx-midX)*normalX+(cz-midZ)*normalZ>0){normalX=-normalX;normalZ=-normalZ}const facadeYaw=-Math.atan2(edgeDz,edgeDx);if(tags.building!=='industrial'&&facadeLen>3.2&&osmWindowCount+2<1600){for(const side of [-1,1]){detailDummy.position.set(midX+edgeDx/edgeLen*side*Math.min(1.25,facadeLen*.25)+normalX*.08,1.85,midZ+edgeDz/edgeLen*side*Math.min(1.25,facadeLen*.25)+normalZ*.08);detailDummy.rotation.set(0,facadeYaw,0);detailDummy.scale.setScalar(1);detailDummy.updateMatrix();osmWindowInstances.setMatrixAt(osmWindowCount++,detailDummy.matrix)}}if(tags.building!=='industrial'&&facadeLen>2.8&&osmDoorCount<600){detailDummy.position.set(midX+normalX*.1,1.05,midZ+normalZ*.1);detailDummy.rotation.set(0,facadeYaw,0);detailDummy.scale.setScalar(1);detailDummy.updateMatrix();osmDoorInstances.setMatrixAt(osmDoorCount++,detailDummy.matrix)}const roofMaterial=roofMats[(buildingCount+1)%roofMats.length];if(tags['addr:housenumber'])addHouseNumber(tags['addr:housenumber'],midX+normalX*.22,midZ+normalZ*.22);
+if(tags.building){if(w.id===137815413)continue;const pts=w.geometry.map(xy);if(pts.length<4)continue;miniMapFeatures.buildings.push(pts);const shape=new THREE.Shape();shape.moveTo(pts[0].x,-pts[0].z);for(let n=1;n<pts.length;n++)shape.lineTo(pts[n].x,-pts[n].z);shape.closePath();const h=Number(tags['building:levels']||0)>0?Math.min(10,Number(tags['building:levels'])*2.8):3.1;const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs),centerX=(minX+maxX)/2,centerZ=(minZ+maxZ)/2;osmColliders.push({x:centerX,z:centerZ,rx:(maxX-minX)/2+.45,rz:(maxZ-minZ)/2+.45});const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);const wall=mat(tags.building==='industrial'?0x99978c:0xc9bea8);const mesh=new THREE.Mesh(geo,wall);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);const bw=Math.max(2,maxX-minX),bd=Math.max(2,maxZ-minZ),cx=centerX,cz=centerZ;let facadeA=pts[0],facadeB=pts[1],facadeLen=0;for(let e=0;e<pts.length;e++){const a=pts[e],b=pts[(e+1)%pts.length],len=Math.hypot(b.x-a.x,b.z-a.z);if(len>facadeLen){facadeLen=len;facadeA=a;facadeB=b}}const edgeDx=facadeB.x-facadeA.x,edgeDz=facadeB.z-facadeA.z,edgeLen=facadeLen||1,midX=(facadeA.x+facadeB.x)/2,midZ=(facadeA.z+facadeB.z)/2;let normalX=-edgeDz/edgeLen,normalZ=edgeDx/edgeLen;if((cx-midX)*normalX+(cz-midZ)*normalZ>0){normalX=-normalX;normalZ=-normalZ}const facadeYaw=-Math.atan2(edgeDz,edgeDx);if(tags.building!=='industrial'&&facadeLen>3.2&&osmWindowCount+2<1600){for(const side of [-1,1]){detailDummy.position.set(midX+edgeDx/edgeLen*side*Math.min(1.25,facadeLen*.25)+normalX*.08,1.85,midZ+edgeDz/edgeLen*side*Math.min(1.25,facadeLen*.25)+normalZ*.08);detailDummy.rotation.set(0,facadeYaw,0);detailDummy.scale.setScalar(1);detailDummy.updateMatrix();osmWindowInstances.setMatrixAt(osmWindowCount++,detailDummy.matrix)}}if(tags.building!=='industrial'&&facadeLen>2.8&&osmDoorCount<600){detailDummy.position.set(midX+normalX*.1,1.05,midZ+normalZ*.1);detailDummy.rotation.set(0,facadeYaw,0);detailDummy.scale.setScalar(1);detailDummy.updateMatrix();osmDoorInstances.setMatrixAt(osmDoorCount++,detailDummy.matrix)}const roofMaterial=roofMats[(buildingCount+1)%roofMats.length];if(tags['addr:housenumber'])addHouseNumber(tags['addr:housenumber'],midX+normalX*.22,midZ+normalZ*.22);
 if(tags.building==='industrial'||bw>bd*2.8||bd>bw*2.8){const roof=new THREE.Mesh(new THREE.BoxGeometry(bw+.7,.35,bd+.7),roofMaterial);roof.position.set(cx,h+.18,cz);roof.castShadow=true;scene.add(roof)}
 else if(Math.max(bw,bd)/Math.min(bw,bd)>1.18){
  const roofGroup=new THREE.Group();roofGroup.position.set(cx,h+.55,cz);scene.add(roofGroup);
@@ -175,39 +175,38 @@ say('Добро пожаловать в Туховичи!');
 
 
 // === Ляховичский торфобрикетный завод: реконструкция промышленной зоны ===
-// Factory address is Zavodskaya 1. Its placement is approximate, based on the
-// mapped village coordinates; exact building footprints remain subject to OSM/aerial verification.
+// Anchored to the mapped industrial polygon and the 65 x 129 m main factory footprint.
 const factory = new THREE.Group();
-factory.position.set(-205,0,154);
+factory.position.set(-945,0,538);
 scene.add(factory);
 const factoryWall=mat(0x9b4b3d), factoryRoof=mat(0x59646a), rust=mat(0x8c4f36), concrete=mat(0x777a73), peat=mat(0x493b2e), conveyorMat=mat(0x343b3b);
 function fbox(x,y,z,w,h,d,m){return box(factory,x,y,z,w,h,d,m)}
 // broad industrial yard and service apron
-const factoryGround=new THREE.Mesh(new THREE.PlaneGeometry(145,118),concrete);
-factoryGround.rotation.x=-Math.PI/2;factoryGround.position.set(0,.018,0);factoryGround.receiveShadow=true;factory.add(factoryGround);
+const factoryGround=new THREE.Mesh(new THREE.PlaneGeometry(340,200),concrete);
+factoryGround.rotation.x=-Math.PI/2;factoryGround.position.set(-75,.018,0);factoryGround.receiveShadow=true;factory.add(factoryGround);
 // perimeter fence and gates
 const fence=mat(0x68716c);
-for(let x=-70;x<=70;x+=5){fbox(x,1,-57,.12,2,.12,fence);fbox(x,1,57,.12,2,.12,fence)}
-for(let z=-57;z<=57;z+=5){fbox(-70,1,z,.12,2,.12,fence);fbox(70,1,z,.12,2,.12,fence)}
-fbox(0,1,-57,12,2,.2,mat(0x858b80));
+for(let x=-250;x<=70;x+=5){fbox(x,1,-100,.12,2,.12,fence);fbox(x,1,100,.12,2,.12,fence)}
+for(let z=-100;z<=100;z+=5){fbox(-250,1,z,.12,2,.12,fence);fbox(70,1,z,.12,2,.12,fence)}
+fbox(0,1,-100,12,2,.2,mat(0x858b80));
 // main production hall, long low industrial building with sawtooth-like roof rhythm
-fbox(-18,6,-13,62,12,28,factoryWall);
+fbox(-18,6,-13,65,12,129,factoryWall);
 {
- const roofAngle=Math.atan(2.8/7.2);
+ const roofAngle=Math.atan(2.8/32.25);
  for(const side of [-1,1]){
-  const panel=new THREE.Mesh(new THREE.BoxGeometry(62.8,.34,14.6),factoryRoof);
-  panel.position.set(-18,14.55,-13+side*7.15);panel.rotation.x=side*roofAngle;panel.castShadow=true;panel.receiveShadow=true;factory.add(panel);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(65.8,.34,64.6),factoryRoof);
+  panel.position.set(-18,14.55,-13+side*32.15);panel.rotation.x=side*roofAngle;panel.castShadow=true;panel.receiveShadow=true;factory.add(panel);
  }
- fbox(-18,16,-13,63,.38,.55,mat(0x41494b));
+ fbox(-18,14.9,-13,66,.38,.55,mat(0x41494b));
 }
-for(let x=-43;x<=7;x+=10){fbox(x,6,1,.18,7,.2,mat(0x404a4b));fbox(x,6,-27,.18,7,.2,mat(0x404a4b))}
-for(let x=-42;x<=5;x+=9){fbox(x,8.5,1.3,4,2.4,.16,windowMat)}
+for(let x=-43;x<=7;x+=10){fbox(x,6,51.5,.18,7,.2,mat(0x404a4b));fbox(x,6,-77.5,.18,7,.2,mat(0x404a4b))}
+for(let x=-42;x<=5;x+=9){fbox(x,8.5,51.7,4,2.4,.16,windowMat)}
 {
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=160;const ctx=canvas.getContext('2d');
  ctx.fillStyle='#eee2cf';ctx.fillRect(0,0,768,160);ctx.fillStyle='#6e3029';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('БРИКЕТНЫЙ ЦЕХ',384,82);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const plaque=new THREE.Mesh(new THREE.PlaneGeometry(17,3.5),new THREE.MeshBasicMaterial({map:texture}));
- plaque.position.set(-18,9.5,1.18);factory.add(plaque);
+ plaque.position.set(-18,9.5,52.1);factory.add(plaque);
 }
 // receiving / unloading hall and twin peat hoppers
 fbox(31,5,-25,27,10,22,mat(0xaaa99d));
@@ -246,20 +245,20 @@ for(let row=0;row<4;row++)for(let col=0;col<5;col++){
  pallet.rotation.y=(row%2)*.05;
 }
 // rail siding with two rails, sleepers and peat wagons (industrial narrow-gauge yard)
-const railGroup=new THREE.Group();railGroup.position.set(-5,.04,47);factory.add(railGroup);
+const railGroup=new THREE.Group();railGroup.position.set(-165,.04,-48);factory.add(railGroup);
 const railMetal=mat(0x454b50,.42),sleeper=mat(0x514638);
-for(let x=-53;x<=53;x+=2.2){const sl=new THREE.Mesh(new THREE.BoxGeometry(1.15,.18,1.3),sleeper);sl.position.set(x,.12,0);sl.castShadow=true;railGroup.add(sl)}
-for(let z of [-.375,.375]){const r=new THREE.Mesh(new THREE.BoxGeometry(110,.22,.12),railMetal);r.position.set(0,.29,z);r.castShadow=true;railGroup.add(r)}
+for(let x=-80;x<=80;x+=2.2){const sl=new THREE.Mesh(new THREE.BoxGeometry(1.15,.18,1.3),sleeper);sl.position.set(x,.12,0);sl.castShadow=true;railGroup.add(sl)}
+for(let z of [-.375,.375]){const r=new THREE.Mesh(new THREE.BoxGeometry(160,.22,.12),railMetal);r.position.set(0,.29,z);r.castShadow=true;railGroup.add(r)}
 function peatWagon(x){
  const w=new THREE.Group();w.position.set(x,.4,0);railGroup.add(w);
  const chassis=new THREE.Mesh(new THREE.BoxGeometry(8,.55,1.5),dark);chassis.position.y=.55;w.add(chassis);
  const load=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.5,1.3),peat);load.position.y=1.55;load.castShadow=true;w.add(load);
  for(let xx of [-2.7,2.7])for(let zz of [-.45,.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.3,12),railMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.35,zz);w.add(wheel)}
 }
-peatWagon(-33);peatWagon(-11);peatWagon(11);peatWagon(33);
+peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
 // A compact TU6-family peat-rail locomotive, inspired by documented Lyakhovich plant photographs.
 {
- const loco=new THREE.Group();loco.position.set(-49,.38,0);railGroup.add(loco);
+ const loco=new THREE.Group();loco.position.set(-72,.38,0);railGroup.add(loco);
  const locoRed=mat(0x9b3028),locoCream=mat(0xd8c6a0),locoYellow=mat(0xe0b94d),locoGlass=mat(0x91b6bd,.22),locoMetal=mat(0x343b3e,.5);
  box(loco,0,.62,0,9,.62,1.6,locoMetal);
  box(loco,-1.65,1.55,0,5.1,1.45,1.45,locoRed);
@@ -281,11 +280,11 @@ for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3
 fbox(-48,3,23,18,6,14,mat(0xc3bca9));
 for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
 // Factory collision zone and a quick travel control for mobile exploration
-factoryColliders.push({x:-223,z:141,rx:31,rz:14},{x:-174,z:129,rx:14,rz:11},{x:-179,z:182,rx:16,rz:9},{x:-253,z:177,rx:9,rz:7},{x:-157,z:117,rx:4,rz:4},{x:-150,z:117,rx:4,rz:4});worldColliders.push(...factoryColliders);
+factoryColliders.push({x:-963,z:525,rx:34,rz:66},{x:-914,z:513,rx:16,rz:13},{x:-919,z:566,rx:17,rz:12},{x:-993,z:561,rx:10,rz:8},{x:-897,z:501,rx:8,rz:8});worldColliders.push(...factoryColliders);
 const factoryBtn=document.createElement('button');
 factoryBtn.className='pill';factoryBtn.textContent='К ЗАВОДУ';factoryBtn.style.cssText='position:absolute;right:15px;top:118px;pointer-events:auto';
 document.querySelector('#hud').appendChild(factoryBtn);
-factoryBtn.onclick=()=>{player.position.set(-205,0,90);yaw=0;pitch=.25;say('Торфобрикетный завод «Ляховичский»')};
+factoryBtn.onclick=()=>{player.position.set(-945,0,438);yaw=0;pitch=.25;say('Торфобрикетный завод «Ляховичский»')};
 
 // High-detail ground life: instanced wild grass and meadow flowers (one draw call each).
 // Scatter is deliberately kept away from the paved village roads for clean navigation.
@@ -317,10 +316,10 @@ factoryBtn.onclick=()=>{player.position.set(-205,0,90);yaw=0;pitch=.25;say('То
 // Factory finishing pass: roof seams, industrial wall ribs, yard lamps and warning lights.
 {
  const rib=mat(0x424c50,.72), warm= new THREE.MeshBasicMaterial({color:0xffb66e});
- for(let x=-47;x<=11;x+=4)fbox(x,12.15,-13,.16,.22,29,rib);
- for(let z=-26;z<=0;z+=4)fbox(-18,12.15,z,62,.18,.18,rib);
+ for(let x=-47;x<=11;x+=4)fbox(x,12.15,-13,.16,.22,129,rib);
+ for(let z=-77;z<=51;z+=4)fbox(-18,12.15,z,65,.18,.18,rib);
  for(let x=-65;x<=65;x+=18){fbox(x,4.2,-52,.22,8,.22,metal);const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),warm);glow.position.set(x,8.35,-52);factory.add(glow)}
- for(let x=-45;x<=8;x+=9){fbox(x,2.4,1.18,.28,4.8,.22,rib)}
+ for(let x=-45;x<=8;x+=9){fbox(x,2.4,51.8,.28,4.8,.22,rib)}
 }
 // Small roadside reflector posts add scale and a stronger sense of place.
 {
