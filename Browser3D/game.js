@@ -269,7 +269,7 @@ peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
 }
 // overhead pipes, tanks and service buildings
 for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,9,16),mat(0x9ba6a2,.45));tank.position.set(x,4.5,-37);tank.castShadow=true;factory.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.35,16),factoryRoof);cap.position.set(x,9.1,-37);factory.add(cap)}
-fbox(-48,3,23,18,6,14,mat(0xd5b4b1));fbox(-53,3.2,30.12,3,1.3,.12,windowMat);fbox(-43,3.2,30.12,3,1.3,.12,windowMat);
+fbox(-48,3,23,18,6,14,mat(0xd5b4b1));fbox(-48,1.35,30.23,18,2.5,.16,mat(0xe4d8c6));fbox(-53,3.2,30.12,3,1.3,.12,windowMat);fbox(-43,3.2,30.12,3,1.3,.12,windowMat);
 for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
 // Factory collision zone and a quick travel control for mobile exploration
 factoryColliders.push({x:-963,z:525,rx:34,rz:66},{x:-914,z:513,rx:16,rz:13},{x:-919,z:566,rx:17,rz:12},{x:-993,z:561,rx:10,rz:8},{x:-897,z:501,rx:8,rz:8});worldColliders.push(...factoryColliders);
