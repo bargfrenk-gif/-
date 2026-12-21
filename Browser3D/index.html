@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101b20"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Туховичи — 3D прогулка</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b20;font-family:Inter,system-ui,Arial;color:#fff;touch-action:none}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 14px) 15px calc(env(safe-area-inset-bottom) + 14px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{background:#102329bd;border:1px solid #ffffff24;border-radius:17px;padding:11px 14px;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0003}.brand b{display:block;font-size:15px;letter-spacing:.04em}.brand small{color:#b6c8c0;font-size:11px}.pill{pointer-events:auto;border:1px solid #ffffff35;background:#102329cc;color:#fff;border-radius:14px;padding:10px 13px;font-weight:650;backdrop-filter:blur(12px)}
+#hint{position:absolute;top:88px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#e5eee8;background:#102329a8;border:1px solid #ffffff22;border-radius:30px;padding:8px 13px;font-size:11px}
+#joystick{position:absolute;left:24px;bottom:calc(env(safe-area-inset-bottom) + 25px);width:128px;height:128px;border-radius:50%;background:#d7e8df20;border:1px solid #ffffff45;pointer-events:auto;backdrop-filter:blur(5px)}
+#stick{position:absolute;width:54px;height:54px;left:36px;top:36px;border-radius:50%;background:linear-gradient(145deg,#f3fff5dd,#9fbeb0cc);box-shadow:0 5px 20px #0005;border:1px solid #fff9}
+.actions{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 32px);display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+.action{width:64px;height:64px;border-radius:22px;border:1px solid #ffffff55;background:#142b30d9;color:white;font-size:12px;font-weight:750;box-shadow:0 8px 25px #0004}
+.action:active,.pill:active{transform:scale(.96);background:#315c51}
+#toast{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 180px);left:50%;transform:translateX(-50%);background:#102329dd;padding:10px 15px;border-radius:14px;font-size:12px;opacity:0;transition:opacity .3s;white-space:nowrap}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#31564a,#101b20 70%);z-index:5;transition:opacity .6s}
+.loadbox{text-align:center}.loadbox strong{font-size:23px;letter-spacing:.06em}.loadbox p{color:#c1d4ca;font-size:13px}.bar{height:3px;width:180px;background:#ffffff25;margin:18px auto;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:40%;background:#c9e6d3;animation:load 1s infinite alternate}@keyframes load{to{width:100%}}
+@media(min-width:700px){#joystick{width:145px;height:145px}#stick{left:44px;top:44px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading"><div class="loadbox"><strong>ТУХОВИЧИ</strong><p>Загружаем прогулку по деревне…</p><div class="bar"><i></i></div></div></div>
+<div id="hud">
+ <div class="top"><div class="brand"><b>ТУХОВИЧИ <span style="color:#d7b77d">3D</span></b><small>Свободная прогулка · мобильная версия</small></div><button class="pill" id="view">Вид: сзади</button></div>
+ <div id="hint">Двигай джойстик · веди пальцем по экрану, чтобы осмотреться</div>
+ <div id="joystick"><div id="stick"></div></div>
+ <div class="actions"><button class="action" id="run">БЕГ</button><button class="action" id="jump">ПРЫЖОК</button></div>
+ <div id="toast"></div>
+</div>
+<script type="module" src="./game.js"></script>
+</body></html>
