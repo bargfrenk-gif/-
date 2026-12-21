@@ -271,7 +271,33 @@ function peatWagon(x){
  const load=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.5,1.3),peat);load.position.y=1.55;load.castShadow=true;w.add(load);
  for(let xx of [-2.7,2.7])for(let zz of [-.45,.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.3,12),railMetal);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.35,zz);w.add(wheel)}
 }
-peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
+peatWagon(-55);peatWagon(-18);peatWagon(55);
+ // A 42-074-style narrow-gauge hopper-doser documented at the Lyakhovichi depot.
+ {
+  const h=new THREE.Group();h.position.set(18,.4,0);railGroup.add(h);
+  const hopperBody=mat(0x69716a,.82),hopperEdge=mat(0x424a48,.7),hopperMark=mat(0xd0b85e,.65);
+  box(h,0,.62,0,8.2,.48,1.7,hopperEdge);
+  box(h,0,1.55,-.78,7.8,1.75,.12,hopperBody);
+  box(h,0,1.55,.78,7.8,1.75,.12,hopperBody);
+  box(h,-3.85,1.55,0,.12,1.75,1.55,hopperBody);
+  box(h,3.85,1.55,0,.12,1.75,1.55,hopperBody);
+  const funnel=new THREE.Mesh(new THREE.CylinderGeometry(1.65,.78,1.55,4,1,false),hopperBody);
+  funnel.rotation.y=Math.PI/4;funnel.position.set(0,.35,0);funnel.scale.set(1.75,1,1);funnel.castShadow=true;h.add(funnel);
+  box(h,0,-.18,0,1.65,.24,.8,hopperEdge);
+  for(const x of [-2.7,-1.35,0,1.35,2.7]){
+   box(h.x===undefined?h:h,x,2.48,0,.08,.12,1.55,hopperEdge);
+  }
+  for(const side of [-1,1]){
+   for(const x of [-3.1,3.1]){
+    const rail=box(h,x,2.45,side*.9,.12,.9,.12,hopperEdge);rail.rotation.z=side*.08;
+   }
+   box(h,0,1.12,side*.87,5.8,.12,.08,hopperMark);
+  }
+  for(const x of [-2.7,2.7])for(const z of [-.48,.48]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.3,12),hopperEdge);
+   wheel.rotation.z=Math.PI/2;wheel.position.set(x,.35,z);h.add(wheel);
+  }
+ }
 // A compact TU6-family peat-rail locomotive, inspired by documented Lyakhovich plant photographs.
 {
  const loco=new THREE.Group();loco.position.set(-72,.38,0);railGroup.add(loco);
