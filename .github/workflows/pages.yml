@@ -1,4 +1,5 @@
 name: Publish Tukhovichi 3D to GitHub Pages
+# Trigger deployment when this workflow is refreshed.
 on:
   push:
     branches: [tukhovichi-browser-game]
