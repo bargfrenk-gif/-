@@ -179,7 +179,7 @@ say('Добро пожаловать в Туховичи!');
 const factory = new THREE.Group();
 factory.position.set(-205,0,154);
 scene.add(factory);
-const factoryWall=mat(0x9b9b91), factoryRoof=mat(0x59646a), rust=mat(0x8c4f36), concrete=mat(0x777a73), peat=mat(0x493b2e), conveyorMat=mat(0x343b3b);
+const factoryWall=mat(0x9b4b3d), factoryRoof=mat(0x59646a), rust=mat(0x8c4f36), concrete=mat(0x777a73), peat=mat(0x493b2e), conveyorMat=mat(0x343b3b);
 function fbox(x,y,z,w,h,d,m){return box(factory,x,y,z,w,h,d,m)}
 // broad industrial yard and service apron
 const factoryGround=new THREE.Mesh(new THREE.PlaneGeometry(145,118),concrete);
@@ -191,12 +191,23 @@ for(let z=-57;z<=57;z+=5){fbox(-70,1,z,.12,2,.12,fence);fbox(70,1,z,.12,2,.12,fe
 fbox(0,1,-57,12,2,.2,mat(0x858b80));
 // main production hall, long low industrial building with sawtooth-like roof rhythm
 fbox(-18,6,-13,62,12,28,factoryWall);
-for(let x=-46;x<=10;x+=8){
- const roof=new THREE.Mesh(new THREE.ConeGeometry(7.4,4.2,4),factoryRoof);
- roof.rotation.y=Math.PI/4;roof.scale.set(1.35,.55,2.1);roof.position.set(x,13.2,-13);roof.castShadow=true;factory.add(roof);
+{
+ const roofAngle=Math.atan(2.8/7.2);
+ for(const side of [-1,1]){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(62.8,.34,14.6),factoryRoof);
+  panel.position.set(-18,14.55,-13+side*7.15);panel.rotation.x=side*roofAngle;panel.castShadow=true;panel.receiveShadow=true;factory.add(panel);
+ }
+ fbox(-18,16,-13,63,.38,.55,mat(0x41494b));
 }
 for(let x=-43;x<=7;x+=10){fbox(x,6,1,.18,7,.2,mat(0x404a4b));fbox(x,6,-27,.18,7,.2,mat(0x404a4b))}
 for(let x=-42;x<=5;x+=9){fbox(x,8.5,1.3,4,2.4,.16,windowMat)}
+{
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=160;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#eee2cf';ctx.fillRect(0,0,768,160);ctx.fillStyle='#6e3029';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('БРИКЕТНЫЙ ЦЕХ',384,82);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const plaque=new THREE.Mesh(new THREE.PlaneGeometry(17,3.5),new THREE.MeshBasicMaterial({map:texture}));
+ plaque.position.set(-18,9.5,1.18);factory.add(plaque);
+}
 // receiving / unloading hall and twin peat hoppers
 fbox(31,5,-25,27,10,22,mat(0xaaa99d));
 for(let x of [23,39]){
@@ -205,9 +216,16 @@ for(let x of [23,39]){
  fbox(x,1.2,-9,2.6,2.4,2.6,rust);
 }
 // tall dryer stack and ventilation pipes
-const stack=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.7,23,12),factoryWall);
+const stack=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.7,23,16),mat(0x8b5141));
 stack.position.set(-45,11.5,-35);stack.castShadow=true;factory.add(stack);
 fbox(-45,23.5,-35,3.8,1.2,3.8,rust);
+{
+ const platformY=16.5,railMat=mat(0x41494b);
+ const deck=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,.22,16),railMat);deck.position.set(-45,platformY,-35);factory.add(deck);
+ for(let n=0;n<16;n++){const a=n*Math.PI/8,x=-45+Math.cos(a)*3.2,z=-35+Math.sin(a)*3.2;fbox(x,platformY+1,z,.1,1.8,.1,railMat)}
+ for(let y of [platformY+.65,platformY+1.55]){const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.055,5,32),railMat);ring.rotation.x=Math.PI/2;ring.position.set(-45,y,-35);factory.add(ring)}
+ for(let y=2;y<18;y+=2)fbox(-48,y,-31,.12,.12,7,railMat);
+}
 for(let x of [-35,-29,-23]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,15,10),metal);pipe.position.set(x,7.5,-35);factory.add(pipe);fbox(x,15,-35,.95,.25,.95,rust)}
 // conveyors elevated on steel trestles
 function conveyor(a,b,width=2.2){
