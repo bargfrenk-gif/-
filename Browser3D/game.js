@@ -38,7 +38,7 @@ for(let i=0;i<180;i++){const a=Math.random()*Math.PI*2,r=105+Math.random()*115;t
 }
 // Houses along both sides of the main village road
 const houseSpots=[];for(let side of [-1,1])for(let z=-174;z<=174;z+=25+Math.random()*7)houseSpots.push([side*(13+Math.random()*7),z]);
-for(let side of [-1,1])for(let z=-112;z<=112;z+=34){houseSpots.push([side*(48+Math.random()*3),z]);houseSpots.push([side*(103+Math.random()*4),z+(Math.random()-.5)*8])}const proceduralHouses=[],worldColliders=[],osmColliders=[];function house(x,z,idx){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);proceduralHouses.push(g);const w=7+Math.random()*3,d=7+Math.random()*3,h=3.1+Math.random()*.6;worldColliders.push({x,z,rx:w*.56,rz:d*.56});const wall= [white,mat(0xc4b08d),mat(0xb9c2b5),mat(0xd4c4a8)][idx%4];box(g,0,h/2,0,w,h,d,wall);
+for(let side of [-1,1])for(let z=-112;z<=112;z+=34){houseSpots.push([side*(48+Math.random()*3),z]);houseSpots.push([side*(103+Math.random()*4),z+(Math.random()-.5)*8])}const proceduralHouses=[],worldColliders=[],osmColliders=[],factoryColliders=[];function house(x,z,idx){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);proceduralHouses.push(g);const w=7+Math.random()*3,d=7+Math.random()*3,h=3.1+Math.random()*.6;worldColliders.push({x,z,rx:w*.56,rz:d*.56});const wall= [white,mat(0xc4b08d),mat(0xb9c2b5),mat(0xd4c4a8)][idx%4];box(g,0,h/2,0,w,h,d,wall);
 const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,2.2,4),roofMats[idx%4]);roof.rotation.y=Math.PI/4;roof.position.y=h+1.05;roof.castShadow=true;roof.receiveShadow=true;g.add(roof);
 for(const face of [-1,1])for(const xx of [-w*.27,w*.27]){box(g,xx,1.9,face*(d/2+.025),1.05,1.05,.08,white);box(g,xx,1.9,face*(d/2+.075),.78,.78,.045,windowMat);box(g,xx,1.9,face*(d/2+.11),.06,1.05,.05,dark);box(g,xx,1.9,face*(d/2+.11),.82,.06,.05,dark)}
 box(g,0,1.05,d/2+.06,1.1,2.1,.12,wood);
@@ -114,7 +114,7 @@ if(forestPolygons.length){
  }
  trunks.count=treeCount;crowns.count=treeCount;trunks.instanceMatrix.needsUpdate=true;crowns.instanceMatrix.needsUpdate=true;if(crowns.instanceColor)crowns.instanceColor.needsUpdate=true;trunks.castShadow=false;crowns.castShadow=false;scene.add(trunks,crowns);
 }
-osmWindowInstances.count=osmWindowCount;osmDoorInstances.count=osmDoorCount;if(osmWindowCount)scene.add(osmWindowInstances);if(osmDoorCount)scene.add(osmDoorInstances);if(buildingCount>4){proceduralHouses.forEach(h=>h.visible=false);fallbackRoads.forEach(o=>o.visible=false);worldColliders.length=0;worldColliders.push(...osmColliders)}say('Карта деревни: '+roadCount+' дорог, '+buildingCount+' зданий, '+poiCount+' мест')}catch(e){console.warn('OSM map fallback',e);say('Работает автономная 3D-карта деревни')}finally{mapReady=true;revealGame()}}
+osmWindowInstances.count=osmWindowCount;osmDoorInstances.count=osmDoorCount;if(osmWindowCount)scene.add(osmWindowInstances);if(osmDoorCount)scene.add(osmDoorInstances);if(buildingCount>4){proceduralHouses.forEach(h=>h.visible=false);fallbackRoads.forEach(o=>o.visible=false);worldColliders.length=0;worldColliders.push(...osmColliders,...factoryColliders)}say('Карта деревни: '+roadCount+' дорог, '+buildingCount+' зданий, '+poiCount+' мест')}catch(e){console.warn('OSM map fallback',e);say('Работает автономная 3D-карта деревни')}finally{mapReady=true;revealGame()}}
 loadVillageMap();
 
 // Compact live minimap and location readout
@@ -261,7 +261,7 @@ for(let x of [48,55]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3
 fbox(-48,3,23,18,6,14,mat(0xc3bca9));
 for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
 // Factory collision zone and a quick travel control for mobile exploration
-worldColliders.push({x:-223,z:141,rx:31,rz:14},{x:-174,z:129,rx:14,rz:11},{x:-179,z:182,rx:16,rz:9},{x:-253,z:177,rx:9,rz:7},{x:-157,z:117,rx:4,rz:4},{x:-150,z:117,rx:4,rz:4} );
+factoryColliders.push({x:-223,z:141,rx:31,rz:14},{x:-174,z:129,rx:14,rz:11},{x:-179,z:182,rx:16,rz:9},{x:-253,z:177,rx:9,rz:7},{x:-157,z:117,rx:4,rz:4},{x:-150,z:117,rx:4,rz:4});worldColliders.push(...factoryColliders);
 const factoryBtn=document.createElement('button');
 factoryBtn.className='pill';factoryBtn.textContent='К ЗАВОДУ';factoryBtn.style.cssText='position:absolute;right:15px;top:118px;pointer-events:auto';
 document.querySelector('#hud').appendChild(factoryBtn);
