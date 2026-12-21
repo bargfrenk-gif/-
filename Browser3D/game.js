@@ -282,7 +282,7 @@ for(let x=-57;x<-38;x+=4)fbox(x,6,23,1.2,.2,14,factoryRoof);
 // Factory collision zone and a quick travel control for mobile exploration
 factoryColliders.push({x:-963,z:525,rx:34,rz:66},{x:-914,z:513,rx:16,rz:13},{x:-919,z:566,rx:17,rz:12},{x:-993,z:561,rx:10,rz:8},{x:-897,z:501,rx:8,rz:8});worldColliders.push(...factoryColliders);
 const factoryBtn=document.createElement('button');
-factoryBtn.className='pill';factoryBtn.textContent='К ЗАВОДУ';factoryBtn.style.cssText='position:absolute;right:15px;top:118px;pointer-events:auto';
+factoryBtn.className='pill';factoryBtn.textContent='К ЗАВОДУ';factoryBtn.style.cssText='position:absolute;right:15px;top:288px;pointer-events:auto';
 document.querySelector('#hud').appendChild(factoryBtn);
 factoryBtn.onclick=()=>{player.position.set(-945,0,438);yaw=0;pitch=.25;say('Торфобрикетный завод «Ляховичский»')};
 
