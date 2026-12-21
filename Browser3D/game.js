@@ -249,7 +249,7 @@ peatWagon(-55);peatWagon(-18);peatWagon(18);peatWagon(55);
 // A compact TU6-family peat-rail locomotive, inspired by documented Lyakhovich plant photographs.
 {
  const loco=new THREE.Group();loco.position.set(-72,.38,0);railGroup.add(loco);
- const locoRed=mat(0x9b3028),locoCream=mat(0xd8c6a0),locoYellow=mat(0xe0b94d),locoGlass=mat(0x91b6bd,.22),locoMetal=mat(0x343b3e,.5);
+ const locoRed=mat(0xb62b25),locoCream=mat(0xe5d6b7),locoYellow=mat(0xd9c15c),locoGlass=mat(0x91b6bd,.22),locoMetal=mat(0x343b3e,.5);
  box(loco,0,.62,0,9,.62,2.5,locoMetal);
  box(loco,-1.65,1.55,0,5.1,1.45,2.3,locoRed);
  box(loco,2.25,2.05,0,3.7,3.2,2.5,locoRed);
