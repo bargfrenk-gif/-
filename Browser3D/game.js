@@ -10,7 +10,7 @@ function makeGroundTexture(){const c=document.createElement('canvas');c.width=c.
 
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,3200);
 const highSpecDevice=(navigator.deviceMemory||4)>=8,pixelCap=highSpecDevice?2:1.7;
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(innerWidth,innerHeight);renderer.domElement.id='game-canvas';renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const hemiLight=new THREE.HemisphereLight(0xd9efff,0x526044,2.0);scene.add(hemiLight);
 const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-65,95,40);sun.castShadow=true;sun.shadow.mapSize.set(highSpecDevice?3072:2048,highSpecDevice?3072:2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;sun.shadow.radius=3;scene.add(sun);scene.add(sun.target);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
