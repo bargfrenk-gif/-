@@ -1,7 +1,6 @@
 extends CanvasLayer
 
 var player: CharacterBody3D
-var joystick_center := Vector2.ZERO
 var joystick_value := Vector2.ZERO
 var joystick_active := false
 var look_active := false
@@ -13,7 +12,6 @@ func _ready() -> void:
 	player = get_parent().get_node("Player")
 	font = ThemeDB.fallback_font
 	get_viewport().size_changed.connect(queue_redraw)
-	set_process(true)
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
@@ -42,16 +40,11 @@ func _input(event: InputEvent) -> void:
 			if p.x < size.x * 0.43 and p.y > size.y * 0.48:
 				joystick_active = true
 				_update_joystick(p, size)
-			elif p.x > size.x - 125 and p.y > size.y - 205 and p.y < size.y - 120:
+			elif p.x > size.x - 125 and p.y > size.y - 196 and p.y < size.y - 132:
+				if is_instance_valid(player):
+					player.toggle_view()
+			elif p.x > size.x - 125 and p.y > size.y - 112 and p.y < size.y - 48:
 				run_pressed = true
-			elif p.x > size.x - 125 and p.y > size.y - 215 and p.y < size.y - 125:
-				pass
-			elif p.x > size.x - 125 and p.y > size.y - 205:
-				pass
-			elif p.x > size.x - 125 and p.y > size.y - 205:
-				pass
-			elif p.x > size.x - 125 and p.y > size.y - 205:
-				pass
 			else:
 				look_active = true
 				look_last = p
@@ -68,8 +61,9 @@ func _input(event: InputEvent) -> void:
 			player.add_look_delta(event.position - look_last)
 			look_last = event.position
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.position.x > size.x - 125 and event.position.y > size.y - 205 and event.position.y < size.y - 125:
-			player.toggle_view()
+		if event.position.x > size.x - 125 and event.position.y > size.y - 196 and event.position.y < size.y - 132:
+			if is_instance_valid(player):
+				player.toggle_view()
 
 func _update_joystick(p: Vector2, size: Vector2) -> void:
 	var center := Vector2(105, size.y - 115)
