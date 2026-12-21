@@ -188,17 +188,17 @@ factoryGround.rotation.x=-Math.PI/2;factoryGround.position.set(-75,.018,0);facto
  // Locomotive depot facade: aligned to mapped building 137815420 and its incoming 750 mm track.
  {
   const depotDoor=mat(0x343b3c,.78),depotFrame=mat(0x8c928b,.68),depotTrim=mat(0xc5b78f,.7);
-  const depotYaw=-1.318,doorCenters=[-88,-74];
-  for(const z of doorCenters){
-   const opening=fbox(-140,3.15,z,.22,6.3,9.1,depotDoor);opening.rotation.y=depotYaw;
+  const depotYaw=-1.318,doorCenters=[{x:-137,z:-88},{x:-133.4,z:-74}];
+  for(const center of doorCenters){
+   const {x,z}=center;
+   const opening=fbox(x,3.15,z,9.1,6.3,.22,depotDoor);opening.rotation.y=depotYaw;
    for(const side of [-1,1]){
-    const x=-140+side*1.12,zp=z+side*4.38;
-    const jamb=fbox(x,3.25,zp,.42,6.6,.5,depotFrame);jamb.rotation.y=depotYaw;
+    const jamb=fbox(x+side*1.12,3.25,z+side*4.38,.42,6.6,.5,depotFrame);jamb.rotation.y=depotYaw;
    }
-   const lintel=fbox(-140,6.45,z,10.8,.42,.52,depotFrame);lintel.rotation.y=depotYaw;
-   const seam=fbox(-140,3.1,z,.1,5.8,.12,depotTrim);seam.rotation.y=depotYaw;
+   const lintel=fbox(x,6.45,z,10.8,.42,.52,depotFrame);lintel.rotation.y=depotYaw;
+   const seam=fbox(x,3.1,z,.1,5.8,.12,depotTrim);seam.rotation.y=depotYaw;
    for(let n=0;n<5;n++){
-    const rib=fbox(-140,1.0+n*1.0,z,9.0,.07,.08,depotFrame);rib.rotation.y=depotYaw;
+    const rib=fbox(x,1.0+n*1.0,z,9.0,.07,.08,depotFrame);rib.rotation.y=depotYaw;
    }
   }
   const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=128;
@@ -208,7 +208,7 @@ factoryGround.rotation.x=-Math.PI/2;factoryGround.position.set(-75,.018,0);facto
   signCtx.fillText('ЛОКОМОТИВНОЕ ДЕПО',384,66);
   const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(13,2.2),new THREE.MeshBasicMaterial({map:signTex}));
-  sign.position.set(-140,7.9,-81);sign.rotation.y=depotYaw;factory.add(sign);
+  sign.position.set(-135,7.9,-81);sign.rotation.y=depotYaw;factory.add(sign);
  }
 
 // perimeter fence and gates
