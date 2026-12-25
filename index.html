@@ -20,29 +20,199 @@ footer{text-align:center;color:#8f808b;font:11px system-ui,sans-serif;letter-spa
 </head>
 <body><main>
 <section class="screen active" id="s0"><div class="kicker">Письмо сквозь время · 2036 год</div><div class="ornament">✦</div><h1>Посылка<br>из будущего</h1><p>Для Алины.</p><p class="sub">Есть истории, которые хочется пересматривать снова и снова. Даже спустя десять лет.</p><div class="rule"></div><p>Сегодня вам пришло кое-что от двух людей, которые уже знают, чем всё это обернулось.</p><button onclick="go(1)">Открыть послание</button></section>
-<section class="screen" id="s1"><div class="chapter">Глава первая · Откуда всё началось</div><h2>Гродно</h2><p>Иногда целая жизнь начинается совсем незаметно. Просто однажды вы оказываетесь в одном месте — в общежитии в Гродно — и ещё не представляете, насколько важным оно станет.</p><div class="photo"><img src="./images/grodno.jpg?v=8" loading="eager" decoding="async" fetchpriority="high" alt="Назар и Алина в общежитии в Гродно"><div class="caption">Гродно · Общежитие</div><div class="hint">Начало нашей истории</div></div><p>Смешно думать, что тогда вы ещё не знали, сколько всего впереди. А мы из 2036-го смотрим на вас и улыбаемся.</p><button onclick="go(2)">Дальше · наша дата</button></section>
+<section class="screen" id="s1"><div class="chapter">Глава первая · Откуда всё началось</div><h2>Гродно</h2><p>Иногда целая жизнь начинается совсем незаметно. Просто однажды вы оказываетесь в одном месте — в общежитии в Гродно — и ещё не представляете, насколько важным оно станет.</p><div class="photo"><img src="data:image/jpeg;base64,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
+" loading="eager" decoding="async" fetchpriority="high" alt="Назар и Алина в общежитии в Гродно"><div class="caption">Гродно · Общежитие</div><div class="hint">Начало нашей истории</div></div><p>Смешно думать, что тогда вы ещё не знали, сколько всего впереди. А мы из 2036-го смотрим на вас и улыбаемся.</p><button onclick="go(2)">Дальше · наша дата</button></section>
 <section class="screen" id="s2"><div class="chapter">Глава вторая · Тот самый день</div><div class="date">30 СЕНТЯБРЯ 2023</div><h2>Теперь — мы</h2><p>Есть даты, которые навсегда остаются внутри. Для вас это день, когда вы стали парой. С него началось ваше общее «мы» — со своими шутками, привычками, маленькими приключениями и планами.</p><div class="ornament">♡</div><p>Вы ещё столько всего успеете пережить вместе. И однажды поймёте: самое ценное — не идеальные моменты, а то, что вы проходили их рядом.</p><button onclick="go(3)">Дальше · наш дом</button></section>
-<section class="screen" id="s3"><div class="chapter">Глава третья · Свои стены</div><h2>Репина</h2><p>Барановичи. Первая квартира на Репина. Место, где постепенно появлялось ваше общее пространство: обычные вечера, разговоры, уют и ощущение, что вы дома.</p><div class="photo"><img src="./images/repina.jpg?v=8" loading="eager" decoding="async" alt="Алина и Назар в квартире на Репина"><div class="caption">Барановичи · Репина</div><div class="hint">Наш первый общий дом</div></div><p>Когда-нибудь вы будете вспоминать даже самые простые дни оттуда — и они окажутся совсем не простыми, а бесценными.</p><button onclick="go(4)">Дальше · сегодня</button></section>
-<section class="screen" id="s4"><div class="chapter">Глава четвёртая · Всё ещё мы</div><h2>Наши дни</h2><div class="photo"><img src="./images/today.jpg?v=8" loading="eager" decoding="async" alt="Назар и Алина сегодня"><div class="caption">Наше настоящее</div><div class="hint">И всё, что ещё впереди</div></div><p>Вы всё ещё называете друг друга «пупсик» и «кабанчик»? Надеемся, эти смешные и такие родные слова никуда не делись.</p><p>Берегите это. Ваш смех, ваши взгляды, ваши маленькие традиции. Не переставайте выбирать друг друга — даже в самые обычные дни.</p><p>С любовью,<br>вы сами. Только из 2036 года.</p><button onclick="go(5)">Есть ещё кое-что…</button></section>
+<section class="screen" id="s3"><div class="chapter">Глава третья · Свои стены</div><h2>Репина</h2><p>Барановичи. Первая квартира на Репина. Место, где постепенно появлялось ваше общее пространство: обычные вечера, разговоры, уют и ощущение, что вы дома.</p><div class="photo"><img src="data:image/jpeg;base64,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
+" loading="eager" decoding="async" alt="Алина и Назар в квартире на Репина"><div class="caption">Барановичи · Репина</div><div class="hint">Наш первый общий дом</div></div><p>Когда-нибудь вы будете вспоминать даже самые простые дни оттуда — и они окажутся совсем не простыми, а бесценными.</p><button onclick="go(4)">Дальше · сегодня</button></section>
+<section class="screen" id="s4"><div class="chapter">Глава четвёртая · Всё ещё мы</div><h2>Наши дни</h2><div class="photo"><img src="data:image/jpeg;base64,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
+" loading="eager" decoding="async" alt="Назар и Алина сегодня"><div class="caption">Наше настоящее</div><div class="hint">И всё, что ещё впереди</div></div><p>Вы всё ещё называете друг друга «пупсик» и «кабанчик»? Надеемся, эти смешные и такие родные слова никуда не делись.</p><p>Берегите это. Ваш смех, ваши взгляды, ваши маленькие традиции. Не переставайте выбирать друг друга — даже в самые обычные дни.</p><p>С любовью,<br>вы сами. Только из 2036 года.</p><button onclick="go(5)">Есть ещё кое-что…</button></section>
 <section class="screen" id="s5"><div class="kicker">И это ещё не конец</div><div class="ornament">✧</div><h2>На сегодня<br>не всё</h2><p>Мы не могли отправить вам только воспоминания.</p><p>Кажется, кое-что ещё случайно оказалось в багажнике вашего автомобиля…</p><div class="rule"></div><p>Не откладывайте эту маленькую находку. Она ждёт вас сегодня.</p><div class="ornament">♡</div><p class="sub">Некоторые самые важные слова лучше сказать не через экран.</p></section>
 <footer>СОЗДАНО С ЛЮБОВЬЮ · 2036</footer>
 </main><script>
 function go(n){document.querySelectorAll('.screen').forEach((el,i)=>el.classList.toggle('active',i===n));window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#глава-'+(n+1))}
 document.querySelectorAll('.photo img').forEach((img) => {
   img.addEventListener('error', () => {
-    const file = img.getAttribute('src').split('/').pop().split('?')[0];
-    if (!img.dataset.fallbackTried) {
-      img.dataset.fallbackTried = '1';
-      img.src = 'https://raw.githubusercontent.com/bargfrenk-gif/-/main/images/' + file + '?fallback=1';
-      return;
-    }
-    img.style.display = 'none';
-    const frame = img.closest('.photo');
-    frame.classList.add('no-photo');
-    const note = document.createElement('div');
-    note.className = 'hint';
-    note.textContent = 'Фото не загрузилось. Проверьте подключение и обновите страницу.';
-    frame.appendChild(note);
+    img.style.display = 'block';
+    img.style.minHeight = '180px';
+    img.alt = 'Изображение не удалось декодировать';
   });
 });
 </script></body></html>
