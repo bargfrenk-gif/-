@@ -1,11 +1,7 @@
-name: Publish Tuhovichi 3D to GitHub Pages
-run-name: Publish Tuhovichi 3D (${{ github.sha }})
+name: Publish romantic story to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'Browser3D/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,20 +17,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Check JavaScript syntax
-        run: node --input-type=module --check < Browser3D/game.js
-      - name: Prepare site
-        run: |
-          test -f Browser3D/index.html
-          mkdir -p dist
-          cp -R Browser3D/. dist/
-          touch dist/.nojekyll
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: .
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
